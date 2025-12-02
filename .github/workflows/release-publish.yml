@@ -7,8 +7,9 @@ on:
 jobs:
   publish:
     name: Publish artifacts
-    uses: ey-fabric/fabric-workflow-shared/.github/workflows/workflow_general-publish.yml@v2
+    uses: ey-fabric/fabric-workflow-shared/.github/workflows/workflow_javascript-publish.yml@v2
     with:
+      node_version: ${{ vars.NODE_VERSION }}
       sonarqube_host: ${{ vars.SONAR_HOST_URL }}
       fabric_application_api_url: ${{ vars.FABRIC_APPLICATION_API_URL }}
       fabric_application_id: ${{ vars.FABRIC_APPLICATION_ID }}

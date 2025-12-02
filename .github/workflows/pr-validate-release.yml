@@ -18,15 +18,14 @@ jobs:
   validate:
     if: vars.FABRIC_APPLICATION_ID != ''
     name: Build and test
-    uses: ey-fabric/fabric-workflow-shared/.github/workflows/workflow_general-validate.yml@v2
+    uses: ey-fabric/fabric-workflow-shared/.github/workflows/workflow_javascript-validate.yml@v2
     with:
-      continue-on-sonar-error: "true"
+      node_version: ${{ vars.NODE_VERSION }}
+      continue-on-sonar-error: true
       sonarqube_host: ${{ vars.SONAR_HOST_URL }}
       fabric_application_api_url: ${{ vars.FABRIC_APPLICATION_API_URL }}
       fabric_application_id: ${{ vars.FABRIC_APPLICATION_ID }}
-      artifactory_helm_url: ${{ vars.JFROG_HELM_REPO_URL_DEV }}
       registry_url: ${{ vars.JFROG_DOCKER_REGISTRY_SERVER_NAME_DEV }}
-      helm_chart_path: "chart/base"
       apm-id: ${{ vars.APM_ID }}
       spr-id: ${{ vars.SPR_ID }}
       portfolio: ${{ vars.PROJECT_PORTFOLIO }}
@@ -59,7 +58,6 @@ jobs:
     name: Release
     needs: check
     if: github.event_name == 'push'
-    uses: ey-fabric/fabric-workflow-shared/.github/workflows/workflow_general-release.yml@v2
+    uses: ey-fabric/fabric-workflow-shared/.github/workflows/workflow_javascript-release.yml@v2
     secrets:
       GIT_TOKEN: ${{ secrets.GH_TOKEN }}
-
