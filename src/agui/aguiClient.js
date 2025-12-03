@@ -79,9 +79,6 @@ export class AGUIClient {
     this.currentRunId = this.generateRunId();
     this.abortController = new AbortController();
 
-    // Build AG-UI endpoint URL
-    const aguiEndpoint = `${this.endpoint}/agui`;
-
     this.emitStatus('connecting', { message: 'Connecting to AG-UI agent...' });
 
     try {
@@ -97,13 +94,17 @@ export class AGUIClient {
 
       this.emitStatus('sending', { message: 'Sending request to agent...' });
 
-      const response = await fetch(aguiEndpoint, {
+      // Use proxy endpoint to route to /agent on the target
+      const response = await fetch('/api/proxy/agent', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'text/event-stream',
         },
-        body: JSON.stringify(aguiRequest),
+        body: JSON.stringify({
+          endpoint: this.endpoint,
+          request: aguiRequest,
+        }),
         signal: this.abortController?.signal,
       });
 

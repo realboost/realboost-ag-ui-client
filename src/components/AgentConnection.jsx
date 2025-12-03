@@ -33,11 +33,18 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
     setError(null);
 
     try {
+      // Remove trailing slashes from endpoint
+      const normalizedEndpoint = endpoint.replace(/\/+$/, '');
+      
       // Discover the agent
-      const discovery = await discoverAgent(endpoint);
+      const discovery = await discoverAgent(normalizedEndpoint);
 
       if (!discovery.success) {
-        setError(discovery.error);
+        // Handle both string errors and error objects
+        const errorMessage = typeof discovery.error === 'string' 
+          ? discovery.error 
+          : discovery.error?.message || JSON.stringify(discovery.error);
+        setError(errorMessage);
         setLoading(false);
         return;
       }
@@ -46,12 +53,15 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
       const agUiCheck = checkAgUiSupport(discovery.agentCard);
       const agentInfo = formatAgentInfo(discovery.agentCard);
 
-      // Save endpoint to localStorage on successful connection
-      localStorage.setItem(STORAGE_KEY, endpoint);
+      // Save normalized endpoint to localStorage on successful connection
+      localStorage.setItem(STORAGE_KEY, normalizedEndpoint);
+      
+      // Update state with normalized endpoint
+      setEndpoint(normalizedEndpoint);
 
       // Call onConnect with agent details
       onConnect({
-        endpoint,
+        endpoint: normalizedEndpoint,
         agentCard: discovery.agentCard,
         agentInfo: {
           ...agentInfo,
@@ -153,6 +163,13 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
               type="text"
               value={endpoint}
               onChange={(e) => setEndpoint(e.target.value)}
+              onBlur={(e) => {
+                // Auto-remove trailing slashes on blur
+                const cleaned = e.target.value.replace(/\/+$/, '');
+                if (cleaned !== e.target.value) {
+                  setEndpoint(cleaned);
+                }
+              }}
               placeholder="http://localhost:5015"
               disabled={isConnected || loading}
               className="w-full bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 disabled:opacity-50 transition-colors"

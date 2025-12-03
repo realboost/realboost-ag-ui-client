@@ -6,8 +6,8 @@ WORKDIR /build
 # Copy package files first for better layer caching
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci
+# Install all dependencies (including devDependencies for build)
+RUN npm install
 
 # Copy source code
 COPY . .
@@ -15,30 +15,41 @@ COPY . .
 # Build the production bundle
 RUN npm run build
 
-# Stage 2: Serve with Nginx
-FROM nginxinc/nginx-unprivileged:alpine3.22-slim
+# Stage 2: Production runtime with Node.js Express server
+FROM docker.io/node:20-slim
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install only production dependencies
+RUN npm install --omit=dev
 
 # Copy built assets from builder stage
-COPY --from=builder /build/dist /usr/share/nginx/html
+COPY --from=builder /build/dist ./dist
 
-WORKDIR /build
+# Copy server code
+COPY server ./server
 
-# Copy and setup entrypoint for runtime config injection
+# Copy entrypoint script
 COPY config/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
-# Set permissions
-USER root
-RUN chmod +x /docker-entrypoint.sh && \
-    adduser -u 10000 default -G root --disabled-password 2>/dev/null || true && \
-    chown -R 10000:0 /usr/share/nginx && \
-    chown -R 10000:0 /etc/nginx
+# Create non-root user
+RUN adduser --uid 10000 --disabled-password --gecos "" appuser && \
+    chown -R appuser:appuser /app
 
-USER 10000
+USER appuser
+
+# Set production environment
+ENV NODE_ENV=production
+ENV PORT=8080
 
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
+    CMD node -e "fetch('http://localhost:8080/health').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))"
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server/index.js"]

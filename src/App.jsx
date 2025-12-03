@@ -149,9 +149,9 @@ function App() {
         console.log('[Auto-Connect] Agent discovered:', agentInfo.name);
 
         // Create AG-UI client
-        const endpoint = getServiceEndpoint(discovery.agentCard, DEFAULT_ORCHESTRATOR_ENDPOINT);
+        // Always use the original endpoint URL since we're proxying
         const client = new AGUIClient({
-          endpoint,
+          endpoint: DEFAULT_ORCHESTRATOR_ENDPOINT,
           agentCard: discovery.agentCard,
           onEvent: createEventHandler(),
           onStatus: (status) => {
@@ -163,7 +163,7 @@ function App() {
 
         // Set connected agent state
         setConnectedAgent({
-          endpoint,
+          endpoint: DEFAULT_ORCHESTRATOR_ENDPOINT,
           agentCard: discovery.agentCard,
           agentInfo: {
             ...agentInfo,
@@ -212,9 +212,9 @@ function App() {
     }]);
 
     // Create and configure AG-UI client
-    const endpoint = getServiceEndpoint(agentData.agentCard, agentData.endpoint);
+    // Always use the user-provided endpoint since we're proxying server-side
     aguiClientRef.current = new AGUIClient({
-      endpoint,
+      endpoint: agentData.endpoint,
       agentCard: agentData.agentCard,
       onEvent: createEventHandler(),
       onStatus: (status) => {

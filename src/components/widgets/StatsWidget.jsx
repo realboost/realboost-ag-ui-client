@@ -1,14 +1,50 @@
-import React from 'react';
-import { 
-  DollarSign, 
-  Users, 
-  TrendingUp, 
+import React, { useMemo } from 'react';
+import {
+  DollarSign,
+  Users,
+  TrendingUp,
   TrendingDown,
-  ShoppingCart, 
+  ShoppingCart,
   Activity,
   ArrowUpRight,
   ArrowDownRight,
 } from 'lucide-react';
+
+/**
+ * Map emoji icons to string keys for iconMap
+ */
+const mapEmojiToIcon = (emoji) => {
+  const map = { '💰': 'dollar', '👥': 'users', '📈': 'trend', '🛒': 'cart' };
+  return map[emoji] || 'activity';
+};
+
+/**
+ * Normalize stats data from different sources
+ * Handles both 'metrics' format (new) and 'cards' format (old Python)
+ */
+const normalizeStatsData = (data) => {
+  if (!data) return null;
+
+  // Already has metrics array - return as-is
+  if (data.metrics && Array.isArray(data.metrics)) {
+    return data;
+  }
+
+  // Handle old 'cards' format from Python
+  if (data.cards && Array.isArray(data.cards)) {
+    const metrics = data.cards.map((card, idx) => ({
+      id: String(idx + 1),
+      label: card.label,
+      value: card.value,
+      change: card.trend >= 0 ? `+${card.trend}%` : `${card.trend}%`,
+      isPositive: card.trend >= 0,
+      icon: mapEmojiToIcon(card.icon),
+    }));
+    return { metrics, period: 'Last 30 days' };
+  }
+
+  return null;
+};
 
 /**
  * Icon mapping for metric types
@@ -71,28 +107,43 @@ const MetricCard = ({ metric }) => {
 /**
  * Stats Widget Component
  * Displays KPI dashboard with multiple metric cards
+ * Supports both 'metrics' format (new) and 'cards' format (old Python)
  */
 const StatsWidget = ({ data }) => {
-  if (!data) return null;
+  // Normalize data to expected format
+  const normalizedData = useMemo(() => normalizeStatsData(data), [data]);
+
+  // Defensive validation
+  if (!normalizedData?.metrics?.length) {
+    return (
+      <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <Activity size={20} className="text-slate-500" />
+          <h3 className="text-slate-400 font-medium">Stats Widget</h3>
+        </div>
+        <p className="text-slate-500 text-sm">No stats data available</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
       {/* Metrics Grid */}
       <div className="grid grid-cols-2 gap-4">
-        {data.metrics.map((metric) => (
+        {normalizedData.metrics.map((metric) => (
           <MetricCard key={metric.id} metric={metric} />
         ))}
       </div>
 
       {/* Period indicator */}
-      {data.period && (
+      {normalizedData.period && (
         <div className="bg-slate-900/40 rounded-lg px-4 py-3 border border-slate-800 flex items-center justify-between">
           <span className="text-slate-500 text-sm">
-            Showing data for: <span className="text-slate-300">{data.period}</span>
+            Showing data for: <span className="text-slate-300">{normalizedData.period}</span>
           </span>
-          {data.lastUpdated && (
+          {normalizedData.lastUpdated && (
             <span className="text-slate-600 text-xs">
-              Updated: {new Date(data.lastUpdated).toLocaleTimeString()}
+              Updated: {new Date(normalizedData.lastUpdated).toLocaleTimeString()}
             </span>
           )}
         </div>
@@ -105,8 +156,8 @@ const StatsWidget = ({ data }) => {
           Quick Insights
         </div>
         <ul className="text-slate-400 text-sm space-y-1">
-          <li>• Revenue is trending {data.metrics[0]?.isPositive ? 'up' : 'down'} compared to last period</li>
-          <li>• User engagement has {data.metrics[1]?.isPositive ? 'increased' : 'decreased'} significantly</li>
+          <li>• Revenue is trending {normalizedData.metrics[0]?.isPositive ? 'up' : 'down'} compared to last period</li>
+          <li>• User engagement has {normalizedData.metrics[1]?.isPositive ? 'increased' : 'decreased'} significantly</li>
           <li>• Consider optimizing conversion funnel for better results</li>
         </ul>
       </div>
