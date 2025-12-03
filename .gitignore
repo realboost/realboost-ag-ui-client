@@ -1,3 +1,18 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# IDE/Editor
 .idea/
 *.iml
 public/README.md

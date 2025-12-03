@@ -21,8 +21,7 @@ FROM nginxinc/nginx-unprivileged:alpine3.22-slim
 # Copy built assets from builder stage
 COPY --from=builder /build/dist /usr/share/nginx/html
 
-# Copy nginx configuration
-COPY config/nginx.conf /etc/nginx/conf.d/default.conf
+WORKDIR /build
 
 # Copy and setup entrypoint for runtime config injection
 COPY config/docker-entrypoint.sh /docker-entrypoint.sh
