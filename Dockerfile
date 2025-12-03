@@ -40,7 +40,7 @@ RUN chmod +x /docker-entrypoint.sh
 RUN adduser --uid 10000 --disabled-password --gecos "" appuser && \
     chown -R appuser:appuser /app
 
-USER appuser
+USER 10000
 
 # Set production environment
 ENV NODE_ENV=production
