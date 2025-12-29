@@ -1,55 +1,43 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowUpDown, Search, Package } from 'lucide-react';
+import { MotifCard, MotifInput, MotifBadge } from '@ey-xd/motif-wc-react';
+import { IconoirSort, IconoirSearch, IconoirBox } from '@ey-xd/motif-icon';
 
 /**
- * Get status badge color classes
+ * Get status badge variant
  */
-const getStatusStyles = (status) => {
-  if (!status || typeof status !== 'string') return 'text-slate-400 bg-slate-500/15 border-slate-500/30';
-  if (status.includes('Out')) {
-    return 'text-red-400 bg-red-500/15 border-red-500/30';
-  }
-  if (status.includes('Low')) {
-    return 'text-amber-400 bg-amber-500/15 border-amber-500/30';
-  }
-  return 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30';
+const getStatusVariant = (status) => {
+  if (!status || typeof status !== 'string') return 'secondary';
+  if (status.includes('Out')) return 'error';
+  if (status.includes('Low')) return 'warning';
+  return 'success';
 };
 
 /**
- * Normalize table data from different sources
- * Handles both array-based rows (local mock) and object-based rows (Python orchestrator)
+ * Normalize table data
  */
 const normalizeTableData = (data) => {
   if (!data) return null;
 
-  // If data already has headers and array-based rows, return as-is
   if (data.headers && Array.isArray(data.rows) && data.rows.length > 0 && Array.isArray(data.rows[0])) {
     return data;
   }
 
-  // Handle object-based rows from Python orchestrator
-  // Format: { columns: [{key, label, sortable}], rows: [{id, name, ...}] }
   if (data.columns && Array.isArray(data.columns) && Array.isArray(data.rows)) {
-    // Extract headers from columns
     const headers = data.columns.map(col => col.label || col.key);
     const columnKeys = data.columns.map(col => col.key);
 
-    // Transform object rows to array rows
     const rows = data.rows.map(row => {
-      if (Array.isArray(row)) return row; // Already an array
+      if (Array.isArray(row)) return row;
       return columnKeys.map(key => {
         const value = row[key];
-        // Format price values
         if (key === 'price' && typeof value === 'number') {
           return `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
-        // Convert numbers to strings
         if (typeof value === 'number') return value.toString();
         return value || '';
       });
     });
 
-    // Generate summary from data
     const summary = data.summary || {
       totalProducts: rows.length,
       totalValue: data.rows.reduce((sum, row) => sum + (parseFloat(row.price) || 0) * (parseInt(row.stock) || 1), 0),
@@ -60,7 +48,6 @@ const normalizeTableData = (data) => {
     return { headers, rows, summary };
   }
 
-  // Return original data if format is unrecognized but has rows
   if (data.rows && Array.isArray(data.rows) && data.rows.length > 0) {
     return data;
   }
@@ -70,48 +57,38 @@ const normalizeTableData = (data) => {
 
 /**
  * Table Widget Component
- * Displays sortable data table with search functionality
- * Supports both array-based rows (local mock) and object-based rows (Python orchestrator)
  */
 const TableWidget = ({ data }) => {
   const [sortColumn, setSortColumn] = useState(null);
   const [sortDirection, setSortDirection] = useState('asc');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Normalize data to expected format
   const normalizedData = useMemo(() => normalizeTableData(data), [data]);
 
-  // Validate data early
   const hasValidData = normalizedData && normalizedData.rows && Array.isArray(normalizedData.rows) && normalizedData.rows.length > 0;
 
   if (!hasValidData) {
-    console.error('[TableWidget] Invalid data structure:', data);
     return (
-      <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Package size={20} className="text-slate-500" />
-          <h3 className="text-slate-400 font-medium">Table Widget</h3>
+      <MotifCard>
+        <div slot="body" style={{ padding: '1.5rem', textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
+            <span dangerouslySetInnerHTML={{ __html: IconoirBox({ size: "32" }) }} style={{ color: 'var(--motif-color-text-secondary, #666)', display: 'inline-flex' }} />
+          </div>
+          <p style={{ color: 'var(--motif-color-text-secondary, #666)', fontSize: '0.875rem' }}>
+            No table data available
+          </p>
         </div>
-        <p className="text-slate-500 text-sm">No table data available</p>
-        {data && (
-          <pre className="mt-2 text-xs text-slate-600 bg-slate-900/50 p-2 rounded overflow-auto max-h-32">
-            {JSON.stringify(data, null, 2)}
-          </pre>
-        )}
-      </div>
+      </MotifCard>
     );
   }
 
-  // Filter and sort rows
   const processedRows = useMemo(() => {
-    // Extra safety check
     if (!normalizedData?.rows || !Array.isArray(normalizedData.rows)) {
       return [];
     }
 
     let rows = [...normalizedData.rows];
 
-    // Filter by search term
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
       rows = rows.filter(row =>
@@ -121,7 +98,6 @@ const TableWidget = ({ data }) => {
       );
     }
 
-    // Sort by column
     if (sortColumn !== null) {
       rows.sort((a, b) => {
         if (!Array.isArray(a) || !Array.isArray(b)) return 0;
@@ -129,7 +105,6 @@ const TableWidget = ({ data }) => {
         const bVal = b[sortColumn];
         if (!aVal || !bVal) return 0;
 
-        // Handle numeric values (remove $ and commas)
         const aNum = parseFloat(aVal.replace(/[$,]/g, ''));
         const bNum = parseFloat(bVal.replace(/[$,]/g, ''));
 
@@ -137,7 +112,6 @@ const TableWidget = ({ data }) => {
           return sortDirection === 'asc' ? aNum - bNum : bNum - aNum;
         }
 
-        // String comparison
         return sortDirection === 'asc'
           ? aVal.localeCompare(bVal)
           : bVal.localeCompare(aVal);
@@ -147,7 +121,6 @@ const TableWidget = ({ data }) => {
     return rows;
   }, [normalizedData?.rows, searchTerm, sortColumn, sortDirection]);
 
-  // Handle column sort
   const handleSort = (columnIndex) => {
     if (sortColumn === columnIndex) {
       setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
@@ -160,108 +133,124 @@ const TableWidget = ({ data }) => {
   if (!normalizedData) return null;
 
   return (
-    <div className="space-y-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Header with search */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-indigo-400">
-          <Package size={18} />
-          <span className="font-semibold text-sm">Inventory Data</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--motif-color-primary, #2e2e38)' }}>
+          <span dangerouslySetInnerHTML={{ __html: IconoirBox({ size: "18" }) }} style={{ display: 'inline-flex' }} />
+          <span style={{ fontWeight: 600, fontSize: '0.875rem' }}>Inventory Data</span>
         </div>
 
-        <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input
+        <div style={{ position: 'relative', width: '200px' }}>
+          <MotifInput
             type="text"
             placeholder="Search..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="bg-slate-800/60 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 w-48"
+            onInput={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-slate-900/60 rounded-xl border border-indigo-500/10 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      <MotifCard>
+        <div slot="body" style={{ padding: 0, overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr className="border-b border-indigo-500/20">
+              <tr style={{ borderBottom: '2px solid var(--motif-color-border, #e0e0e0)' }}>
                 {normalizedData.headers.map((header, index) => (
                   <th
                     key={index}
                     onClick={() => handleSort(index)}
-                    className="px-4 py-3 text-left text-xs font-semibold text-indigo-400 uppercase tracking-wider cursor-pointer hover:text-indigo-300 transition-colors"
+                    style={{ 
+                      padding: '0.75rem 1rem', 
+                      textAlign: 'left', 
+                      fontSize: '0.75rem', 
+                      fontWeight: 600, 
+                      color: 'var(--motif-color-primary, #2e2e38)', 
+                      textTransform: 'uppercase', 
+                      letterSpacing: '0.05em', 
+                      cursor: 'pointer',
+                      backgroundColor: 'var(--motif-color-surface-subtle, #f9f9f9)'
+                    }}
                   >
-                    <div className="flex items-center gap-2">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       {header}
-                      <ArrowUpDown
-                        size={12}
-                        className={sortColumn === index ? 'text-indigo-400' : 'text-slate-600'}
+                      <span 
+                        dangerouslySetInnerHTML={{ __html: IconoirSort({ size: "12" }) }} 
+                        style={{ 
+                          color: sortColumn === index ? 'var(--motif-color-primary, #2e2e38)' : 'var(--motif-color-border, #ccc)',
+                          display: 'inline-flex'
+                        }} 
                       />
                     </div>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/50">
+            <tbody>
               {processedRows && processedRows.length > 0 ? processedRows.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
-                  className="hover:bg-slate-800/30 transition-colors"
+                  style={{ 
+                    borderBottom: '1px solid var(--motif-color-border, #e0e0e0)',
+                    transition: 'background-color 0.2s'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--motif-color-surface-subtle, #f9f9f9)'}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                   {Array.isArray(row) && row.map((cell, cellIndex) => (
-                    <td key={cellIndex} className="px-4 py-4 text-sm">
+                    <td key={cellIndex} style={{ padding: '1rem', fontSize: '0.875rem' }}>
                       {cellIndex === row.length - 1 ? (
-                        <span className={`px-2.5 py-1 rounded-md text-xs font-medium border ${getStatusStyles(cell)}`}>
+                        <MotifBadge variant={getStatusVariant(cell)}>
                           {cell}
-                        </span>
+                        </MotifBadge>
                       ) : (
-                        <span className="text-slate-300">{cell}</span>
+                        <span>{cell}</span>
                       )}
                     </td>
                   ))}
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={normalizedData.headers?.length || 1} className="px-4 py-8 text-center text-slate-500 text-sm">
-                    No data available
+                  <td colSpan={normalizedData.headers?.length || 1} style={{ padding: '2rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--motif-color-text-secondary, #666)' }}>
+                    {searchTerm ? `No items found matching "${searchTerm}"` : 'No data available'}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-
-        {/* Empty state */}
-        {processedRows.length === 0 && (
-          <div className="py-12 text-center text-slate-500">
-            <Package size={32} className="mx-auto mb-3 opacity-50" />
-            <p>No items found matching "{searchTerm}"</p>
-          </div>
-        )}
-      </div>
+      </MotifCard>
 
       {/* Summary */}
       {normalizedData.summary && (
-        <div className="grid grid-cols-4 gap-3">
-          <div className="bg-slate-900/40 rounded-lg p-3 text-center">
-            <div className="text-slate-500 text-xs uppercase">Products</div>
-            <div className="text-white font-semibold">{normalizedData.summary.totalProducts}</div>
-          </div>
-          <div className="bg-slate-900/40 rounded-lg p-3 text-center">
-            <div className="text-slate-500 text-xs uppercase">Total Value</div>
-            <div className="text-indigo-400 font-semibold">
-              ${(normalizedData.summary.totalValue / 1000).toFixed(0)}K
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem' }}>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Products</div>
+              <div style={{ fontWeight: 600, marginTop: '0.25rem' }}>{normalizedData.summary.totalProducts}</div>
             </div>
-          </div>
-          <div className="bg-slate-900/40 rounded-lg p-3 text-center">
-            <div className="text-slate-500 text-xs uppercase">Low Stock</div>
-            <div className="text-amber-400 font-semibold">{normalizedData.summary.lowStockCount}</div>
-          </div>
-          <div className="bg-slate-900/40 rounded-lg p-3 text-center">
-            <div className="text-slate-500 text-xs uppercase">Out of Stock</div>
-            <div className="text-red-400 font-semibold">{normalizedData.summary.outOfStockCount}</div>
-          </div>
+          </MotifCard>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Total Value</div>
+              <div style={{ fontWeight: 600, marginTop: '0.25rem', color: 'var(--motif-color-primary, #2e2e38)' }}>
+                ${(normalizedData.summary.totalValue / 1000).toFixed(0)}K
+              </div>
+            </div>
+          </MotifCard>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Low Stock</div>
+              <div style={{ fontWeight: 600, marginTop: '0.25rem', color: 'var(--motif-color-warning, #ff9800)' }}>{normalizedData.summary.lowStockCount}</div>
+            </div>
+          </MotifCard>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Out of Stock</div>
+              <div style={{ fontWeight: 600, marginTop: '0.25rem', color: 'var(--motif-color-error, #f44336)' }}>{normalizedData.summary.outOfStockCount}</div>
+            </div>
+          </MotifCard>
         </div>
       )}
     </div>

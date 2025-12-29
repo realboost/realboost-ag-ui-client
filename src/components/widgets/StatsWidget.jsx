@@ -1,14 +1,14 @@
 import React, { useMemo } from 'react';
+import { MotifCard } from '@ey-xd/motif-wc-react';
 import {
-  DollarSign,
-  Users,
-  TrendingUp,
-  TrendingDown,
-  ShoppingCart,
-  Activity,
-  ArrowUpRight,
-  ArrowDownRight,
-} from 'lucide-react';
+  IconoirDollarCircle,
+  IconoirUserCircle,
+  IconoirStatsUpSquare,
+  IconoirShoppingBag,
+  IconoirActivity,
+  IconoirArrowUpRight,
+  IconoirArrowDownRight,
+} from '@ey-xd/motif-icon';
 
 /**
  * Map emoji icons to string keys for iconMap
@@ -20,17 +20,14 @@ const mapEmojiToIcon = (emoji) => {
 
 /**
  * Normalize stats data from different sources
- * Handles both 'metrics' format (new) and 'cards' format (old Python)
  */
 const normalizeStatsData = (data) => {
   if (!data) return null;
 
-  // Already has metrics array - return as-is
   if (data.metrics && Array.isArray(data.metrics)) {
     return data;
   }
 
-  // Handle old 'cards' format from Python
   if (data.cards && Array.isArray(data.cards)) {
     const metrics = data.cards.map((card, idx) => ({
       id: String(idx + 1),
@@ -50,86 +47,103 @@ const normalizeStatsData = (data) => {
  * Icon mapping for metric types
  */
 const iconMap = {
-  dollar: DollarSign,
-  users: Users,
-  trend: TrendingUp,
-  cart: ShoppingCart,
-  activity: Activity,
+  dollar: IconoirDollarCircle,
+  users: IconoirUserCircle,
+  trend: IconoirStatsUpSquare,
+  cart: IconoirShoppingBag,
+  activity: IconoirActivity,
 };
 
 /**
  * Single Metric Card Component
  */
 const MetricCard = ({ metric }) => {
-  const Icon = iconMap[metric.icon] || Activity;
-  const TrendIcon = metric.isPositive ? ArrowUpRight : ArrowDownRight;
+  const IconFunc = iconMap[metric.icon] || IconoirActivity;
+  const TrendIconFunc = metric.isPositive ? IconoirArrowUpRight : IconoirArrowDownRight;
 
   return (
-    <div className="bg-slate-900/60 rounded-xl p-5 border border-indigo-500/10 hover:border-indigo-500/20 transition-all">
-      {/* Header with icon and trend */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="w-10 h-10 rounded-lg bg-indigo-500/15 flex items-center justify-center">
-          <Icon size={20} className="text-indigo-400" />
+    <MotifCard>
+      <div slot="body" style={{ padding: '1.25rem' }}>
+        {/* Header with icon and trend */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '1rem' }}>
+          <div style={{ 
+            width: '40px', 
+            height: '40px', 
+            borderRadius: '8px', 
+            backgroundColor: 'var(--motif-color-primary-light, #e3f2fd)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <span dangerouslySetInnerHTML={{ __html: IconFunc({ size: "20" }) }} style={{ color: 'var(--motif-color-primary, #2e2e38)', display: 'inline-flex' }} />
+          </div>
+          
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.25rem',
+            padding: '0.25rem 0.5rem',
+            borderRadius: '6px',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            backgroundColor: metric.isPositive 
+              ? 'var(--motif-color-success-light, #e8f5e9)' 
+              : 'var(--motif-color-error-light, #ffebee)',
+            color: metric.isPositive 
+              ? 'var(--motif-color-success, #4caf50)' 
+              : 'var(--motif-color-error, #f44336)'
+          }}>
+            <span dangerouslySetInnerHTML={{ __html: TrendIconFunc({ size: "14" }) }} style={{ display: 'inline-flex' }} />
+            <span>{metric.change}</span>
+          </div>
         </div>
-        
-        <div className={`
-          flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold
-          ${metric.isPositive 
-            ? 'bg-emerald-500/15 text-emerald-400' 
-            : 'bg-red-500/15 text-red-400'
-          }
-        `}>
-          <TrendIcon size={14} />
-          <span>{metric.change}</span>
+
+        {/* Label */}
+        <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.25rem' }}>
+          {metric.label}
         </div>
-      </div>
 
-      {/* Label */}
-      <div className="text-slate-500 text-xs uppercase tracking-wider mb-1">
-        {metric.label}
-      </div>
-
-      {/* Value */}
-      <div className="text-white text-2xl font-semibold">
-        {metric.value}
-      </div>
-
-      {/* Description */}
-      {metric.description && (
-        <div className="text-slate-600 text-xs mt-2">
-          {metric.description}
+        {/* Value */}
+        <div style={{ fontSize: '1.75rem', fontWeight: 600 }}>
+          {metric.value}
         </div>
-      )}
-    </div>
+
+        {/* Description */}
+        {metric.description && (
+          <div style={{ fontSize: '0.75rem', color: 'var(--motif-color-text-secondary, #666)', marginTop: '0.5rem' }}>
+            {metric.description}
+          </div>
+        )}
+      </div>
+    </MotifCard>
   );
 };
 
 /**
  * Stats Widget Component
- * Displays KPI dashboard with multiple metric cards
- * Supports both 'metrics' format (new) and 'cards' format (old Python)
  */
 const StatsWidget = ({ data }) => {
-  // Normalize data to expected format
   const normalizedData = useMemo(() => normalizeStatsData(data), [data]);
 
-  // Defensive validation
   if (!normalizedData?.metrics?.length) {
     return (
-      <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Activity size={20} className="text-slate-500" />
-          <h3 className="text-slate-400 font-medium">Stats Widget</h3>
+      <MotifCard>
+        <div slot="body" style={{ padding: '1.5rem', textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
+            <span dangerouslySetInnerHTML={{ __html: IconoirActivity({ size: "32" }) }} style={{ color: 'var(--motif-color-text-secondary, #666)', display: 'inline-flex' }} />
+          </div>
+          <p style={{ color: 'var(--motif-color-text-secondary, #666)', fontSize: '0.875rem' }}>
+            No stats data available
+          </p>
         </div>
-        <p className="text-slate-500 text-sm">No stats data available</p>
-      </div>
+      </MotifCard>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Metrics Grid */}
-      <div className="grid grid-cols-2 gap-4">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
         {normalizedData.metrics.map((metric) => (
           <MetricCard key={metric.id} metric={metric} />
         ))}
@@ -137,12 +151,21 @@ const StatsWidget = ({ data }) => {
 
       {/* Period indicator */}
       {normalizedData.period && (
-        <div className="bg-slate-900/40 rounded-lg px-4 py-3 border border-slate-800 flex items-center justify-between">
-          <span className="text-slate-500 text-sm">
-            Showing data for: <span className="text-slate-300">{normalizedData.period}</span>
+        <div style={{ 
+          backgroundColor: 'var(--motif-color-surface-subtle, #f9f9f9)',
+          borderRadius: '8px',
+          padding: '0.75rem 1rem',
+          border: '1px solid var(--motif-color-border, #e0e0e0)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontSize: '0.875rem'
+        }}>
+          <span style={{ color: 'var(--motif-color-text-secondary, #666)' }}>
+            Showing data for: <span style={{ color: 'var(--motif-color-text, #000)', fontWeight: 500 }}>{normalizedData.period}</span>
           </span>
           {normalizedData.lastUpdated && (
-            <span className="text-slate-600 text-xs">
+            <span style={{ fontSize: '0.75rem', color: 'var(--motif-color-text-secondary, #666)' }}>
               Updated: {new Date(normalizedData.lastUpdated).toLocaleTimeString()}
             </span>
           )}
@@ -150,17 +173,19 @@ const StatsWidget = ({ data }) => {
       )}
 
       {/* Quick insights */}
-      <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-xl p-4 border border-indigo-500/20">
-        <div className="flex items-center gap-2 text-indigo-400 text-sm font-medium mb-2">
-          <Activity size={16} />
-          Quick Insights
+      <MotifCard>
+        <div slot="body" style={{ padding: '1rem', backgroundColor: 'var(--motif-color-info-light, #e3f2fd)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500, color: 'var(--motif-color-primary, #2e2e38)', marginBottom: '0.5rem' }}>
+            <span dangerouslySetInnerHTML={{ __html: IconoirActivity({ size: "16" }) }} style={{ display: 'inline-flex' }} />
+            Quick Insights
+          </div>
+          <ul style={{ fontSize: '0.875rem', color: 'var(--motif-color-text-secondary, #666)', margin: 0, paddingLeft: '1.25rem' }}>
+            <li>Revenue is trending {normalizedData.metrics[0]?.isPositive ? 'up' : 'down'} compared to last period</li>
+            <li>User engagement has {normalizedData.metrics[1]?.isPositive ? 'increased' : 'decreased'} significantly</li>
+            <li>Consider optimizing conversion funnel for better results</li>
+          </ul>
         </div>
-        <ul className="text-slate-400 text-sm space-y-1">
-          <li>• Revenue is trending {normalizedData.metrics[0]?.isPositive ? 'up' : 'down'} compared to last period</li>
-          <li>• User engagement has {normalizedData.metrics[1]?.isPositive ? 'increased' : 'decreased'} significantly</li>
-          <li>• Consider optimizing conversion funnel for better results</li>
-        </ul>
-      </div>
+      </MotifCard>
     </div>
   );
 };

@@ -1,15 +1,23 @@
 import React from 'react';
-import { Calendar, Clock, Users, Video, Coffee, Code } from 'lucide-react';
+import { MotifCard, MotifBadge } from '@ey-xd/motif-wc-react';
+import { 
+  IconoirCalendar, 
+  IconoirClock, 
+  IconoirUserCircle, 
+  IconoirVideoCamera,
+  IconoirCoffeeCup,
+  IconoirCode
+} from '@ey-xd/motif-icon';
 
 /**
  * Event type icon mapping
  */
 const eventIcons = {
-  meeting: Users,
-  review: Code,
-  external: Video,
-  focus: Coffee,
-  break: Coffee,
+  meeting: IconoirUserCircle,
+  review: IconoirCode,
+  external: IconoirVideoCamera,
+  focus: IconoirCoffeeCup,
+  break: IconoirCoffeeCup,
 };
 
 /**
@@ -26,44 +34,52 @@ const formatDuration = (minutes) => {
  * Single Event Card Component
  */
 const EventCard = ({ event, isNext = false }) => {
-  const Icon = eventIcons[event.type] || Calendar;
+  const Icon = eventIcons[event.type] || IconoirCalendar;
 
   return (
     <div 
-      className={`
-        flex gap-4 p-4 rounded-lg transition-all
-        ${isNext 
-          ? 'bg-indigo-500/15 border border-indigo-500/30' 
-          : 'bg-slate-800/50 hover:bg-slate-800/70'
-        }
-      `}
-      style={{ borderLeftWidth: 3, borderLeftColor: event.color }}
+      style={{ 
+        display: 'flex',
+        gap: '1rem',
+        padding: '1rem',
+        borderRadius: '8px',
+        backgroundColor: isNext ? 'var(--motif-color-primary-light, #e3f2fd)' : 'var(--motif-color-surface, #fff)',
+        border: `1px solid ${isNext ? 'var(--motif-color-primary, #2e2e38)' : 'var(--motif-color-border, #e0e0e0)'}`,
+        borderLeft: `4px solid ${event.color}`,
+        transition: 'all 0.2s'
+      }}
     >
       {/* Time */}
-      <div className="text-center min-w-[50px]">
-        <div className={`text-sm font-semibold ${isNext ? 'text-indigo-400' : 'text-slate-300'}`}>
+      <div style={{ textAlign: 'center', minWidth: '50px' }}>
+        <div style={{ 
+          fontSize: '0.875rem', 
+          fontWeight: 600,
+          color: isNext ? 'var(--motif-color-primary, #2e2e38)' : 'var(--motif-color-text, #000)'
+        }}>
           {event.time}
         </div>
         {isNext && (
-          <div className="text-xs text-indigo-400/70 mt-0.5">Next</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--motif-color-primary, #2e2e38)', marginTop: '0.25rem' }}>
+            Next
+          </div>
         )}
       </div>
 
       {/* Event details */}
-      <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <Icon size={14} style={{ color: event.color }} />
-          <span className="text-white text-sm font-medium">{event.title}</span>
+      <div style={{ flex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Icon width={16} height={16} style={{ color: event.color }} />
+          <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>{event.title}</span>
         </div>
         
-        <div className="flex items-center gap-3 mt-1.5 text-slate-500 text-xs">
-          <span className="flex items-center gap-1">
-            <Clock size={12} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--motif-color-text-secondary, #666)' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+            <span dangerouslySetInnerHTML={{ __html: IconoirClock({ size: "12" }) }} style={{ display: 'inline-flex' }} />
             {formatDuration(event.duration)}
           </span>
-          <span className="capitalize px-2 py-0.5 rounded bg-slate-700/50">
+          <MotifBadge variant="secondary" style={{ textTransform: 'capitalize' }}>
             {event.type}
-          </span>
+          </MotifBadge>
         </div>
       </div>
     </div>
@@ -81,62 +97,77 @@ const CalendarWidget = ({ data }) => {
   const nextEventIndex = 0;
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="bg-slate-900/60 rounded-xl p-5 border border-indigo-500/10">
-        <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-700/50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-500/15 flex items-center justify-center">
-              <Calendar size={20} className="text-indigo-400" />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      {/* Main Calendar Card */}
+      <MotifCard>
+        <div slot="header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ 
+              width: '40px', 
+              height: '40px', 
+              borderRadius: '8px', 
+              backgroundColor: 'var(--motif-color-primary-light, #e3f2fd)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <span dangerouslySetInnerHTML={{ __html: IconoirCalendar({ size: "20" }) }} style={{ color: 'var(--motif-color-primary, #2e2e38)', display: 'inline-flex' }} />
             </div>
             <div>
-              <div className="text-white font-semibold">{data.date}</div>
-              <div className="text-slate-500 text-sm">
+              <div style={{ fontWeight: 600 }}>{data.date}</div>
+              <div style={{ fontSize: '0.875rem', color: 'var(--motif-color-text-secondary, #666)' }}>
                 {data.events.length} events scheduled
               </div>
             </div>
           </div>
         </div>
-
-        {/* Events list */}
-        <div className="space-y-3">
-          {data.events.map((event, index) => (
-            <EventCard 
-              key={event.id || index} 
-              event={event} 
-              isNext={index === nextEventIndex}
-            />
-          ))}
+        <div slot="body">
+          {/* Events list */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {data.events.map((event, index) => (
+              <EventCard 
+                key={event.id || index} 
+                event={event} 
+                isNext={index === nextEventIndex}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      </MotifCard>
 
       {/* Summary stats */}
       {data.summary && (
-        <div className="grid grid-cols-3 gap-3">
-          <div className="bg-slate-900/60 rounded-xl p-4 border border-indigo-500/10 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-wider mb-1">
-              Total Events
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
+                Total Events
+              </div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>
+                {data.summary.totalEvents}
+              </div>
             </div>
-            <div className="text-xl font-semibold text-white">
-              {data.summary.totalEvents}
+          </MotifCard>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
+                Scheduled Time
+              </div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--motif-color-primary, #2e2e38)' }}>
+                {formatDuration(data.summary.totalMinutes)}
+              </div>
             </div>
-          </div>
-          <div className="bg-slate-900/60 rounded-xl p-4 border border-indigo-500/10 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-wider mb-1">
-              Scheduled Time
+          </MotifCard>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
+                Meetings
+              </div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--motif-color-warning, #ff9800)' }}>
+                {formatDuration(data.summary.meetingTime)}
+              </div>
             </div>
-            <div className="text-xl font-semibold text-indigo-400">
-              {formatDuration(data.summary.totalMinutes)}
-            </div>
-          </div>
-          <div className="bg-slate-900/60 rounded-xl p-4 border border-indigo-500/10 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-wider mb-1">
-              Meetings
-            </div>
-            <div className="text-xl font-semibold text-amber-400">
-              {formatDuration(data.summary.meetingTime)}
-            </div>
-          </div>
+          </MotifCard>
         </div>
       )}
     </div>

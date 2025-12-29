@@ -1,15 +1,59 @@
 import React, { useRef, useEffect, useState } from 'react';
-import {
-  ChevronRight,
-  ChevronDown,
-  Maximize2,
-  Minimize2,
-  Copy,
-  Check,
-  Filter,
-  X,
-} from 'lucide-react';
-import { EventType } from '@/agui/types';
+import { MotifButton, MotifInput } from '@ey-xd/motif-wc-react';
+import { 
+  IconoirNavArrowRight,
+  IconoirNavArrowDown,
+  IconoirMaximize,
+  IconoirFilterList,
+  IconoirSearch,
+  IconoirXmarkSquare,
+  IconoirDoubleCheck,
+  IconoirCopyright
+} from '@ey-xd/motif-icon';
+
+// EventType constants
+const EventType = {
+  RUN_STARTED: 'RUN_STARTED',
+  RUN_FINISHED: 'RUN_FINISHED',
+  RUN_ERROR: 'RUN_ERROR',
+  STEP_STARTED: 'STEP_STARTED',
+  STEP_FINISHED: 'STEP_FINISHED',
+  TEXT_MESSAGE_START: 'TEXT_MESSAGE_START',
+  TEXT_MESSAGE_CONTENT: 'TEXT_MESSAGE_CONTENT',
+  TEXT_MESSAGE_END: 'TEXT_MESSAGE_END',
+  TOOL_CALL_START: 'TOOL_CALL_START',
+  TOOL_CALL_ARGS: 'TOOL_CALL_ARGS',
+  TOOL_CALL_END: 'TOOL_CALL_END',
+  TOOL_CALL_RESULT: 'TOOL_CALL_RESULT',
+  STATE_SNAPSHOT: 'STATE_SNAPSHOT',
+  STATE_DELTA: 'STATE_DELTA',
+};
+
+// Icon components (using Motif icons with dangerouslySetInnerHTML)
+const ChevronRight = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirNavArrowRight({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
+const ChevronDown = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirNavArrowDown({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
+const Maximize2 = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirMaximize({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
+const Minimize2 = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirMaximize({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
+const Copy = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirCopyright({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
+const Check = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirDoubleCheck({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
+const Filter = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirFilterList({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
+const X = ({ className = '', ...props }) => (
+  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirXmarkSquare({ size: "10" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
+);
 
 /**
  * Get color class for event type

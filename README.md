@@ -2,6 +2,16 @@
 
 A fully modular React application demonstrating the **AG-UI (Agent-User Interaction) Protocol** with **A2A (Agent-to-Agent)** communication patterns. This project showcases how AI agents can send structured events to frontends that render as interactive widgets.
 
+## ⭐ **New: Motif Design System Version**
+
+This project now includes a **first-class AG-UI client built with EY's Motif Design System**, featuring:
+- **Reusable AG-UI Event Handler Library** - Portable to any AG-UI project
+- **Enterprise-grade Motif Components** - Professional EY branding
+- **Modern Architecture** - Clean separation of concerns
+- **Graceful Fallbacks** - Works with or without Motif packages
+
+See [`MOTIF_ARCHITECTURE.md`](./MOTIF_ARCHITECTURE.md) for the new architecture documentation.
+
 ![AG-UI Demo](https://docs.ag-ui.com/og.png)
 
 ## 🚀 Quick Start
@@ -18,6 +28,22 @@ npm run build
 ```
 
 The app will open at `http://localhost:3000`
+
+### Using the Motif Version
+
+To use the new Motif-based application, update `src/main.jsx`:
+
+```javascript
+import AppMotif from './AppMotif'; // Use Motif version
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <AppMotif />
+  </React.StrictMode>
+);
+```
+
+See [`MOTIF_SETUP.md`](./MOTIF_SETUP.md) for Motif package installation (optional - fallbacks provided).
 
 ## 📦 Project Structure
 

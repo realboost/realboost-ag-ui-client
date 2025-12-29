@@ -1,4 +1,5 @@
 import React from 'react';
+import { MotifCard, MotifBadge } from '@ey-xd/motif-wc-react';
 import {
   ResponsiveContainer,
   LineChart,
@@ -16,7 +17,7 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { TrendingUp } from 'lucide-react';
+import { IconoirStatsUpSquare } from '@ey-xd/motif-icon';
 
 /**
  * Format currency values for display
@@ -34,10 +35,18 @@ const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   
   return (
-    <div className="bg-slate-900 border border-indigo-500/30 rounded-lg p-3 shadow-xl">
-      <p className="text-slate-400 text-xs mb-2">{label}</p>
+    <div style={{ 
+      backgroundColor: 'var(--motif-color-surface, #fff)',
+      border: '1px solid var(--motif-color-border, #e0e0e0)',
+      borderRadius: '8px',
+      padding: '0.75rem',
+      boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+    }}>
+      <p style={{ fontSize: '0.75rem', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
+        {label}
+      </p>
       {payload.map((entry, index) => (
-        <p key={index} className="text-sm" style={{ color: entry.color }}>
+        <p key={index} style={{ fontSize: '0.875rem', color: entry.color, margin: 0 }}>
           {entry.name}: {formatCurrency(entry.value)}
         </p>
       ))}
@@ -51,15 +60,15 @@ const CustomTooltip = ({ active, payload, label }) => {
 const LineChartVariant = ({ data }) => (
   <ResponsiveContainer width="100%" height={200}>
     <LineChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+      <CartesianGrid strokeDasharray="3 3" stroke="var(--motif-color-border, #e0e0e0)" />
       <XAxis 
         dataKey="month" 
-        stroke="#475569" 
-        tick={{ fill: '#64748b', fontSize: 10 }} 
+        stroke="var(--motif-color-text-secondary, #666)" 
+        tick={{ fill: 'var(--motif-color-text-secondary, #666)', fontSize: 10 }} 
       />
       <YAxis 
-        stroke="#475569" 
-        tick={{ fill: '#64748b', fontSize: 10 }}
+        stroke="var(--motif-color-text-secondary, #666)" 
+        tick={{ fill: 'var(--motif-color-text-secondary, #666)', fontSize: 10 }}
         tickFormatter={v => `$${(v/1000).toFixed(0)}k`}
       />
       <Tooltip content={<CustomTooltip />} />
@@ -68,18 +77,18 @@ const LineChartVariant = ({ data }) => (
         type="monotone" 
         dataKey="revenue" 
         name="Revenue"
-        stroke="#6366f1" 
+        stroke="var(--motif-color-primary, #2e2e38)" 
         strokeWidth={2} 
-        dot={{ fill: '#6366f1', r: 3 }} 
+        dot={{ fill: 'var(--motif-color-primary, #2e2e38)', r: 3 }} 
         activeDot={{ r: 5 }}
       />
       <Line 
         type="monotone" 
         dataKey="profit" 
         name="Profit"
-        stroke="#10b981" 
+        stroke="var(--motif-color-success, #4caf50)" 
         strokeWidth={2} 
-        dot={{ fill: '#10b981', r: 3 }}
+        dot={{ fill: 'var(--motif-color-success, #4caf50)', r: 3 }}
         activeDot={{ r: 5 }}
       />
     </LineChart>
@@ -92,15 +101,15 @@ const LineChartVariant = ({ data }) => (
 const BarChartVariant = ({ data }) => (
   <ResponsiveContainer width="100%" height={200}>
     <BarChart data={data.slice(0, 6)} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+      <CartesianGrid strokeDasharray="3 3" stroke="var(--motif-color-border, #e0e0e0)" />
       <XAxis 
         dataKey="month" 
-        stroke="#475569" 
-        tick={{ fill: '#64748b', fontSize: 10 }} 
+        stroke="var(--motif-color-text-secondary, #666)" 
+        tick={{ fill: 'var(--motif-color-text-secondary, #666)', fontSize: 10 }} 
       />
       <YAxis 
-        stroke="#475569" 
-        tick={{ fill: '#64748b', fontSize: 10 }}
+        stroke="var(--motif-color-text-secondary, #666)" 
+        tick={{ fill: 'var(--motif-color-text-secondary, #666)', fontSize: 10 }}
         tickFormatter={v => `$${(v/1000).toFixed(0)}k`}
       />
       <Tooltip content={<CustomTooltip />} />
@@ -108,13 +117,13 @@ const BarChartVariant = ({ data }) => (
       <Bar 
         dataKey="revenue" 
         name="Revenue"
-        fill="#6366f1" 
+        fill="var(--motif-color-primary, #2e2e38)" 
         radius={[4, 4, 0, 0]} 
       />
       <Bar 
         dataKey="expenses" 
         name="Expenses"
-        fill="#ec4899" 
+        fill="var(--motif-color-error, #f44336)" 
         radius={[4, 4, 0, 0]} 
       />
     </BarChart>
@@ -125,7 +134,7 @@ const BarChartVariant = ({ data }) => (
  * Pie Chart Variant
  */
 const PieChartVariant = ({ data }) => (
-  <div className="flex items-center gap-6">
+  <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
     <ResponsiveContainer width="50%" height={180}>
       <PieChart>
         <Pie
@@ -144,23 +153,29 @@ const PieChartVariant = ({ data }) => (
         <Tooltip 
           formatter={(value) => formatCurrency(value)}
           contentStyle={{ 
-            background: '#1e1e2e', 
-            border: '1px solid #6366f1', 
+            background: 'var(--motif-color-surface, #fff)', 
+            border: '1px solid var(--motif-color-border, #e0e0e0)', 
             borderRadius: 8 
           }}
         />
       </PieChart>
     </ResponsiveContainer>
     
-    <div className="flex-1 space-y-2">
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
       {data.map((item, index) => (
-        <div key={index} className="flex items-center gap-3">
+        <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <div 
-            className="w-3 h-3 rounded" 
-            style={{ background: item.color }} 
+            style={{ 
+              width: '12px', 
+              height: '12px', 
+              borderRadius: '4px',
+              background: item.color 
+            }} 
           />
-          <span className="text-slate-400 text-xs flex-1">{item.name}</span>
-          <span className="text-white text-xs font-medium">
+          <span style={{ fontSize: '0.75rem', color: 'var(--motif-color-text-secondary, #666)', flex: 1 }}>
+            {item.name}
+          </span>
+          <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>
             {formatCurrency(item.value)}
           </span>
         </div>
@@ -177,20 +192,20 @@ const AreaChartVariant = ({ data }) => (
     <AreaChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
       <defs>
         <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-          <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+          <stop offset="5%" stopColor="var(--motif-color-primary, #2e2e38)" stopOpacity={0.3} />
+          <stop offset="95%" stopColor="var(--motif-color-primary, #2e2e38)" stopOpacity={0} />
         </linearGradient>
         <linearGradient id="profitGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-          <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+          <stop offset="5%" stopColor="var(--motif-color-success, #4caf50)" stopOpacity={0.3} />
+          <stop offset="95%" stopColor="var(--motif-color-success, #4caf50)" stopOpacity={0} />
         </linearGradient>
       </defs>
-      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-      <XAxis dataKey="month" stroke="#475569" tick={{ fill: '#64748b', fontSize: 10 }} />
-      <YAxis stroke="#475569" tick={{ fill: '#64748b', fontSize: 10 }} tickFormatter={v => `$${(v/1000).toFixed(0)}k`} />
+      <CartesianGrid strokeDasharray="3 3" stroke="var(--motif-color-border, #e0e0e0)" />
+      <XAxis dataKey="month" stroke="var(--motif-color-text-secondary, #666)" tick={{ fill: 'var(--motif-color-text-secondary, #666)', fontSize: 10 }} />
+      <YAxis stroke="var(--motif-color-text-secondary, #666)" tick={{ fill: 'var(--motif-color-text-secondary, #666)', fontSize: 10 }} tickFormatter={v => `$${(v/1000).toFixed(0)}k`} />
       <Tooltip content={<CustomTooltip />} />
-      <Area type="monotone" dataKey="revenue" stroke="#6366f1" fill="url(#revenueGradient)" />
-      <Area type="monotone" dataKey="profit" stroke="#10b981" fill="url(#profitGradient)" />
+      <Area type="monotone" dataKey="revenue" stroke="var(--motif-color-primary, #2e2e38)" fill="url(#revenueGradient)" />
+      <Area type="monotone" dataKey="profit" stroke="var(--motif-color-success, #4caf50)" fill="url(#profitGradient)" />
     </AreaChart>
   </ResponsiveContainer>
 );
@@ -217,46 +232,60 @@ const ChartWidget = ({ data, variant = 'line' }) => {
   };
 
   return (
-    <div className="space-y-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Main Chart */}
-      <div className="bg-slate-900/60 rounded-xl p-5 border border-indigo-500/10">
-        <div className="flex items-center gap-2 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-4">
-          <TrendingUp size={14} />
-          {data.title}
+      <MotifCard>
+        <div slot="header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <span dangerouslySetInnerHTML={{ __html: IconoirStatsUpSquare({ size: "16" }) }} style={{ color: 'var(--motif-color-primary, #2e2e38)', display: 'inline-flex' }} />
+            <span style={{ fontSize: '0.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--motif-color-primary, #2e2e38)' }}>
+              {data.title}
+            </span>
+          </div>
+          {data.subtitle && (
+            <p style={{ fontSize: '0.75rem', color: 'var(--motif-color-text-secondary, #666)', margin: '0.5rem 0 0 0' }}>
+              {data.subtitle}
+            </p>
+          )}
         </div>
-        {data.subtitle && (
-          <p className="text-slate-500 text-xs mb-4">{data.subtitle}</p>
-        )}
-        {renderChart()}
-      </div>
+        <div slot="body">
+          {renderChart()}
+        </div>
+      </MotifCard>
 
       {/* Summary Stats */}
       {data.summary && (
-        <div className="grid grid-cols-3 gap-3">
-          <div className="bg-slate-900/60 rounded-xl p-4 border border-indigo-500/10 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-wider mb-1">
-              Total Revenue
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
+                Total Revenue
+              </div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--motif-color-primary, #2e2e38)' }}>
+                {formatCurrency(data.summary.totalRevenue)}
+              </div>
             </div>
-            <div className="text-lg font-semibold text-indigo-400">
-              {formatCurrency(data.summary.totalRevenue)}
+          </MotifCard>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
+                Total Profit
+              </div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--motif-color-success, #4caf50)' }}>
+                {formatCurrency(data.summary.totalProfit)}
+              </div>
             </div>
-          </div>
-          <div className="bg-slate-900/60 rounded-xl p-4 border border-indigo-500/10 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-wider mb-1">
-              Total Profit
+          </MotifCard>
+          <MotifCard>
+            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
+                Growth
+              </div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--motif-color-warning, #ff9800)' }}>
+                +{data.summary.growth}%
+              </div>
             </div>
-            <div className="text-lg font-semibold text-emerald-400">
-              {formatCurrency(data.summary.totalProfit)}
-            </div>
-          </div>
-          <div className="bg-slate-900/60 rounded-xl p-4 border border-indigo-500/10 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-wider mb-1">
-              Growth
-            </div>
-            <div className="text-lg font-semibold text-amber-400">
-              +{data.summary.growth}%
-            </div>
-          </div>
+          </MotifCard>
         </div>
       )}
     </div>

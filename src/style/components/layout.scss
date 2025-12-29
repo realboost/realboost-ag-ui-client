@@ -1,0 +1,26 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-height: 100vh; /* Ensure the layout doesn't exceed viewport */
+  overflow: hidden; /* Prevents scrolling on the body */
+  
+  &__content {
+    display: flex;
+    flex: 1;
+  }
+  
+  &__sidebar {
+    height: 100vh;
+    max-height: calc(100vh - 58px); /* Adjust based on header height */
+    overflow-y: auto; /* Allow sidebar to scroll independently if needed */
+    z-index: 10;
+    flex-shrink: 0; /* Prevent sidebar from shrinking */
+  }
+  
+  &__main {
+    flex-grow: 1;
+    overflow-y: auto; /* Enable scrolling for main content */
+    height: calc(100vh - 58px); /* Adjust based on header height */
+  }
+}

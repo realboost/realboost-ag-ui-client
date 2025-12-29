@@ -1,0 +1,19 @@
+.custom-options-text-container {
+  height: calc(100vh - 58px);
+  display: flex;
+  flex-direction: column;
+
+  motif-sidebar {
+    --panel-menu-push-bg-color: var(--bg-colors-default-primary);
+    --sidebar-panel-menu-item-header-collapsed-border-radius: 0;
+    --sidebar-panel-menu-item-header-collapsed-width: 48px;
+
+    motif-panel-menu {
+      --panel-menu-border-width: 0;
+      --panel-menu-border-color: transparent;
+      margin-left: 4px;
+    }
+
+    height: 100%;
+  }
+}

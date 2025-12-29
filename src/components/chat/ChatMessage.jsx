@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, Bot } from 'lucide-react';
+import { MotifIcon, IconoirUser, IconoirRobot } from '../motif/MotifWrapper';
 
 /**
  * Chat Message Component
@@ -20,7 +20,11 @@ const ChatMessage = ({ message, isStreaming = false, suggestions = [], onSuggest
           : 'bg-gradient-to-br from-emerald-500 to-teal-600'
         }
       `}>
-        {isUser ? <User size={16} /> : <Bot size={16} />}
+        {isUser ? (
+          IconoirUser ? <MotifIcon src={IconoirUser} size={20} /> : <span className="text-lg">👤</span>
+        ) : (
+          IconoirRobot ? <MotifIcon src={IconoirRobot} size={20} /> : <span className="text-lg">🤖</span>
+        )}
       </div>
 
       {/* Message bubble */}
@@ -64,4 +68,5 @@ const ChatMessage = ({ message, isStreaming = false, suggestions = [], onSuggest
   );
 };
 
+export { ChatMessage };
 export default ChatMessage;

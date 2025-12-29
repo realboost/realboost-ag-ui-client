@@ -14,14 +14,16 @@ export default defineConfig({
     },
   },
   esbuild: {
-    loader: 'jsx',
-    include: /src\/.*\.jsx?$/,
+    loader: 'tsx',
+    include: /src\/.*\.[jt]sx?$/,
     exclude: [],
   },
   optimizeDeps: {
     esbuildOptions: {
       loader: {
         '.js': 'jsx',
+        '.ts': 'tsx',
+        '.tsx': 'tsx',
       },
     },
   },
@@ -30,11 +32,11 @@ export default defineConfig({
     open: true,
     proxy: {
       '/health': {
-        target: 'http://localhost:3001',
+        target: 'http://localhost:3060',
         changeOrigin: true,
       },
       '/api': {
-        target: 'http://localhost:3001',
+        target: 'http://localhost:3060',
         changeOrigin: true,
       },
     },

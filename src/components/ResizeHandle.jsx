@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { GripHorizontal } from 'lucide-react';
 
 /**
  * Horizontal resize handle for dragging to resize panels
@@ -56,10 +55,7 @@ const ResizeHandle = ({ onResize, minHeight = 100, maxHeight = 600 }) => {
       `}
     >
       <div className="flex items-center gap-0.5">
-        <GripHorizontal
-          size={14}
-          className={`text-slate-600 ${isDragging ? 'text-indigo-400' : ''}`}
-        />
+        <span style={{ fontSize: '14px', opacity: 0.6 }}>⋮⋮⋮</span>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const NODE_ENV = process.env.NODE_ENV || 'development';
-const PORT = process.env.PORT || (NODE_ENV === 'development' ? 3001 : 3000);
+const PORT = process.env.PORT || (NODE_ENV === 'development' ? 3060 : 3000);
 
 app.use(cors());
 app.use(express.json());
