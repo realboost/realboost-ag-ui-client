@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { MotifCard, MotifButton, MotifBadge } from '@ey-xd/motif-wc-react';
-import { IconoirCheckCircle, IconoirUserCircle } from '@ey-xd/motif-icon';
+import { CheckCircle, User } from 'lucide-react';
 
 /**
  * Poll Option Component
@@ -69,7 +68,7 @@ const PollOption = ({ option, index, isSelected, percentage, hasVoted, onVote })
               {percentage}%
             </span>
             {isSelected && (
-              <span dangerouslySetInnerHTML={{ __html: IconoirCheckCircle({ size: "16" }) }} style={{ color: 'var(--motif-color-success, #4caf50)', display: 'inline-flex' }} />
+              <CheckCircle size={16} style={{ color: '#4caf50' }} />
             )}
           </div>
         )}
@@ -111,18 +110,18 @@ const PollWidget = ({ data }) => {
   if (!data) return null;
 
   return (
-    <MotifCard>
-      <div slot="header">
-        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, margin: 0 }}>
+    <div style={{ backgroundColor: '#fff', borderRadius: '12px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+      <div style={{ marginBottom: '1.5rem' }}>
+        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, margin: 0, color: '#1e293b' }}>
           {data.question}
         </h3>
         {data.description && (
-          <p style={{ fontSize: '0.875rem', color: 'var(--motif-color-text-secondary, #666)', margin: '0.5rem 0 0 0' }}>
+          <p style={{ fontSize: '0.875rem', color: '#64748b', margin: '0.5rem 0 0 0' }}>
             {data.description}
           </p>
         )}
       </div>
-      <div slot="body">
+      <div>
         {/* Options */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>
           {data.options.map((option, index) => (
@@ -146,14 +145,14 @@ const PollWidget = ({ data }) => {
           alignItems: 'center', 
           justifyContent: 'space-between' 
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: 'var(--motif-color-text-secondary, #666)' }}>
-            <span dangerouslySetInnerHTML={{ __html: IconoirUserCircle({ size: "16" }) }} style={{ display: 'inline-flex' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748b' }}>
+            <User size={16} />
             <span>{totalVotes.toLocaleString()} votes</span>
           </div>
           
           {hasVoted && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500, color: 'var(--motif-color-success, #4caf50)' }}>
-              <span dangerouslySetInnerHTML={{ __html: IconoirCheckCircle({ size: "16" }) }} style={{ display: 'inline-flex' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500, color: '#4caf50' }}>
+              <CheckCircle size={16} />
               <span>Your vote has been recorded</span>
             </div>
           )}
@@ -161,7 +160,7 @@ const PollWidget = ({ data }) => {
 
         {/* Vote distribution bar */}
         {hasVoted && (
-          <div style={{ marginTop: '1rem', height: '8px', backgroundColor: 'var(--motif-color-surface-subtle, #f5f5f5)', borderRadius: '4px', overflow: 'hidden', display: 'flex' }}>
+          <div style={{ marginTop: '1rem', height: '8px', backgroundColor: '#f1f5f9', borderRadius: '4px', overflow: 'hidden', display: 'flex' }}>
             {data.options.map((option, index) => (
               <div
                 key={option.id}
@@ -176,7 +175,7 @@ const PollWidget = ({ data }) => {
           </div>
         )}
       </div>
-    </MotifCard>
+    </div>
   );
 };
 

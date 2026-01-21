@@ -24,12 +24,12 @@ const WeatherIcon = ({ condition, size = 48 }) => {
   const c = (condition || '').toLowerCase();
 
   if (c.includes('sun') || c.includes('clear')) {
-    return <Sun size={size} className="text-yellow-400" />;
+    return <Sun size={size} color="#fbbf24" />;
   }
   if (c.includes('rain') || c.includes('storm') || c.includes('drizzle')) {
-    return <CloudRain size={size} className="text-blue-400" />;
+    return <CloudRain size={size} color="#60a5fa" />;
   }
-  return <Cloud size={size} className="text-slate-400" />;
+  return <Cloud size={size} color="#a0a0a0" />;
 };
 
 /**
@@ -103,25 +103,41 @@ const WeatherWidget = ({ data }) => {
   const weatherData = normalizedData;
 
   return (
-    <div className="space-y-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Current Weather Card */}
-      <div className="bg-gradient-to-br from-blue-900/60 to-slate-900 rounded-2xl p-6 relative overflow-hidden">
+      <div style={{ 
+        background: 'linear-gradient(135deg, #0a0a0a 0%, #000000 100%)',
+        borderRadius: '12px',
+        padding: '1.5rem',
+        position: 'relative',
+        overflow: 'hidden',
+        border: '1px solid #1a1a1a'
+      }}>
         {/* Decorative gradient orb */}
-        <div className="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/10 rounded-full blur-2xl" />
+        <div style={{
+          position: 'absolute',
+          top: '-40px',
+          right: '-40px',
+          width: '160px',
+          height: '160px',
+          background: 'rgba(255, 255, 255, 0.03)',
+          borderRadius: '50%',
+          filter: 'blur(40px)'
+        }} />
 
-        <div className="relative flex justify-between items-start">
+        <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
-            <div className="flex items-center gap-2 text-blue-400 text-sm mb-1">
-              <MapPin size={14} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ddd', fontSize: '1rem', marginBottom: '0.5rem', fontWeight: '600' }}>
+              <MapPin size={16} color="#ddd" />
               <span>{weatherData.location}</span>
             </div>
-            <div className="text-6xl font-extralight text-white leading-none">
+            <div style={{ fontSize: '3.75rem', fontWeight: '200', color: '#ffffff', lineHeight: 1 }}>
               {weatherData.current.temperature}°
             </div>
-            <div className="text-slate-300 mt-2">
+            <div style={{ color: '#e0e0e0', marginTop: '0.5rem', fontSize: '1rem' }}>
               {weatherData.current.condition}
             </div>
-            <div className="text-slate-500 text-sm">
+            <div style={{ color: '#999', fontSize: '0.875rem', marginTop: '0.25rem' }}>
               Feels like {weatherData.current.feelsLike}°
             </div>
           </div>
@@ -130,54 +146,79 @@ const WeatherWidget = ({ data }) => {
         </div>
 
         {/* Weather metrics */}
-        <div className="grid grid-cols-3 gap-4 mt-6 pt-5 border-t border-white/10">
-          <div className="text-center">
-            <Droplets size={18} className="text-blue-400 mx-auto mb-1" />
-            <div className="text-white text-sm font-medium">{weatherData.current.humidity}%</div>
-            <div className="text-slate-500 text-xs uppercase tracking-wider">Humidity</div>
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(3, 1fr)', 
+          gap: '1rem', 
+          marginTop: '1.5rem', 
+          paddingTop: '1.25rem', 
+          borderTop: '1px solid rgba(255, 255, 255, 0.1)' 
+        }}>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.25rem' }}>
+              <Droplets size={18} color="#999" />
+            </div>
+            <div style={{ color: '#ffffff', fontSize: '0.875rem', fontWeight: '500' }}>{weatherData.current.humidity}%</div>
+            <div style={{ color: '#777', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Humidity</div>
           </div>
-          <div className="text-center">
-            <Wind size={18} className="text-blue-400 mx-auto mb-1" />
-            <div className="text-white text-sm font-medium">{weatherData.current.windSpeed} mph</div>
-            <div className="text-slate-500 text-xs uppercase tracking-wider">Wind</div>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.25rem' }}>
+              <Wind size={18} color="#999" />
+            </div>
+            <div style={{ color: '#ffffff', fontSize: '0.875rem', fontWeight: '500' }}>{weatherData.current.windSpeed} mph</div>
+            <div style={{ color: '#777', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Wind</div>
           </div>
-          <div className="text-center">
-            <Thermometer size={18} className="text-blue-400 mx-auto mb-1" />
-            <div className="text-white text-sm font-medium">{weatherData.current.feelsLike}°</div>
-            <div className="text-slate-500 text-xs uppercase tracking-wider">Feels</div>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.25rem' }}>
+              <Thermometer size={18} color="#999" />
+            </div>
+            <div style={{ color: '#ffffff', fontSize: '0.875rem', fontWeight: '500' }}>{weatherData.current.feelsLike}°</div>
+            <div style={{ color: '#777', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Feels</div>
           </div>
         </div>
       </div>
 
       {/* Hourly Forecast Chart */}
-      <div className="bg-slate-900/60 rounded-xl p-4 border border-indigo-500/10">
-        <div className="text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-3">
+      <div style={{ 
+        background: '#0a0a0a',
+        borderRadius: '12px',
+        padding: '1rem',
+        border: '1px solid #1a1a1a'
+      }}>
+        <div style={{ 
+          color: '#ddd',
+          fontSize: '0.875rem',
+          fontWeight: '700',
+          textTransform: 'uppercase',
+          letterSpacing: '0.08em',
+          marginBottom: '0.75rem'
+        }}>
           24-Hour Forecast
         </div>
         <ResponsiveContainer width="100%" height={100}>
           <AreaChart data={weatherData.hourly} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
             <defs>
               <linearGradient id="hourlyGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                <stop offset="5%" stopColor="#999999" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="#999999" stopOpacity={0} />
               </linearGradient>
             </defs>
             <XAxis
               dataKey="hour"
-              stroke="#475569"
-              tick={{ fill: '#64748b', fontSize: 9 }}
+              stroke="#333"
+              tick={{ fill: '#999', fontSize: 9 }}
               tickFormatter={v => `${v}h`}
               interval={3}
             />
             <YAxis
-              stroke="#475569"
-              tick={{ fill: '#64748b', fontSize: 9 }}
+              stroke="#333"
+              tick={{ fill: '#999', fontSize: 9 }}
               tickFormatter={v => `${v}°`}
             />
             <Tooltip
               contentStyle={{
-                background: '#1e1e2e',
-                border: '1px solid #6366f1',
+                background: '#1a1a1a',
+                border: '1px solid #333',
                 borderRadius: 8,
                 fontSize: 11
               }}
@@ -187,7 +228,7 @@ const WeatherWidget = ({ data }) => {
             <Area
               type="monotone"
               dataKey="temp"
-              stroke="#6366f1"
+              stroke="#999"
               strokeWidth={2}
               fill="url(#hourlyGradient)"
             />
@@ -196,24 +237,34 @@ const WeatherWidget = ({ data }) => {
       </div>
 
       {/* 7-Day Forecast */}
-      <div className="grid grid-cols-7 gap-1.5">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.375rem' }}>
         {weatherData.daily.map((day, index) => (
           <div 
             key={index}
-            className={`text-center p-2.5 rounded-xl transition-all ${
-              index === 0 
-                ? 'bg-indigo-500/20 border border-indigo-500/30' 
-                : 'bg-slate-900/40 hover:bg-slate-900/60'
-            }`}
+            style={{
+              textAlign: 'center',
+              padding: '0.625rem',
+              borderRadius: '12px',
+              transition: 'all 0.2s',
+              background: index === 0 ? '#1a1a1a' : '#0a0a0a',
+              border: index === 0 ? '1px solid #2a2a2a' : '1px solid #1a1a1a'
+            }}
           >
-            <div className={`text-xs font-semibold mb-2 ${
-              index === 0 ? 'text-indigo-400' : 'text-slate-500'
-            }`}>
+            <div style={{ 
+              fontSize: '0.875rem',
+              fontWeight: '700',
+              marginBottom: '0.5rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              color: index === 0 ? '#fff' : '#ddd'
+            }}>
               {index === 0 ? 'Today' : day.day}
             </div>
-            <WeatherIcon condition={day.condition} size={18} />
-            <div className="text-white text-sm font-semibold mt-2">{day.high}°</div>
-            <div className="text-slate-500 text-xs">{day.low}°</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>
+              <WeatherIcon condition={day.condition} size={18} />
+            </div>
+            <div style={{ color: '#ffffff', fontSize: '0.875rem', fontWeight: '600', marginTop: '0.5rem' }}>{day.high}°</div>
+            <div style={{ color: '#999', fontSize: '0.75rem' }}>{day.low}°</div>
           </div>
         ))}
       </div>

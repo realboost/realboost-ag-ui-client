@@ -17,11 +17,12 @@ export class AGUIClient {
   constructor(config = {}) {
     this.endpoint = config.endpoint || null;
     this.agentCard = config.agentCard || null;
-    this.onEvent = config.onEvent || (() => {});
-    this.onStatus = config.onStatus || (() => {});
+    this.onEvent = config.onEvent || (() => { });
+    this.onStatus = config.onStatus || (() => { });
     this.threadId = config.threadId || uuidv4();
     this.currentRunId = null;
     this.abortController = null;
+    this.tokenProvider = config.tokenProvider || async function () { return null; };
   }
 
   /**
@@ -82,6 +83,17 @@ export class AGUIClient {
     this.emitStatus('connecting', { message: 'Connecting to AG-UI agent...' });
 
     try {
+      // Get auth token if provider exists
+      const token = await this.tokenProvider();
+      const headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream',
+      };
+
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       // Build AG-UI request
       const aguiRequest = {
         messages: [
@@ -94,17 +106,18 @@ export class AGUIClient {
 
       this.emitStatus('sending', { message: 'Sending request to agent...' });
 
-      // Use proxy endpoint to route to /agent on the target
-      const response = await fetch('/api/proxy/agent', {
+      // Ensure endpoint has /agui path
+      const aguiEndpoint = this.endpoint.endsWith('/agui') 
+        ? this.endpoint 
+        : `${this.endpoint}/agui`;
+
+      console.log('[AG-UI] Sending to:', aguiEndpoint);
+
+      // Direct, non-proxied request to the configured endpoint
+      const response = await fetch(aguiEndpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'text/event-stream',
-        },
-        body: JSON.stringify({
-          endpoint: this.endpoint,
-          request: aguiRequest,
-        }),
+        headers,
+        body: JSON.stringify(aguiRequest),
         signal: this.abortController?.signal,
       });
 

@@ -1,4 +1,9 @@
-/* Application styles for AG-UI + Motif */
+/* Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Application styles for Mantime AI */
 
 :root {
   font-family: 'Inter', system-ui, sans-serif;
@@ -11,6 +16,8 @@
 body {
   margin: 0;
   min-height: 100vh;
+  background-color: #0f172a;
+  color: #f1f5f9;
 }
 
 /* Custom scrollbar */

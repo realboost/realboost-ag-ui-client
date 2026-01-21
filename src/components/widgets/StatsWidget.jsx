@@ -1,14 +1,13 @@
 import React, { useMemo } from 'react';
-import { MotifCard } from '@ey-xd/motif-wc-react';
 import {
-  IconoirDollarCircle,
-  IconoirUserCircle,
-  IconoirStatsUpSquare,
-  IconoirShoppingBag,
-  IconoirActivity,
-  IconoirArrowUpRight,
-  IconoirArrowDownRight,
-} from '@ey-xd/motif-icon';
+  DollarSign,
+  Users,
+  TrendingUp,
+  ShoppingCart,
+  Activity,
+  ArrowUpRight,
+  ArrowDownRight,
+} from 'lucide-react';
 
 /**
  * Map emoji icons to string keys for iconMap
@@ -47,23 +46,23 @@ const normalizeStatsData = (data) => {
  * Icon mapping for metric types
  */
 const iconMap = {
-  dollar: IconoirDollarCircle,
-  users: IconoirUserCircle,
-  trend: IconoirStatsUpSquare,
-  cart: IconoirShoppingBag,
-  activity: IconoirActivity,
+  dollar: DollarSign,
+  users: Users,
+  trend: TrendingUp,
+  cart: ShoppingCart,
+  activity: Activity,
 };
 
 /**
  * Single Metric Card Component
  */
 const MetricCard = ({ metric }) => {
-  const IconFunc = iconMap[metric.icon] || IconoirActivity;
-  const TrendIconFunc = metric.isPositive ? IconoirArrowUpRight : IconoirArrowDownRight;
+  const IconComponent = iconMap[metric.icon] || Activity;
+  const TrendIconComponent = metric.isPositive ? ArrowUpRight : ArrowDownRight;
 
   return (
-    <MotifCard>
-      <div slot="body" style={{ padding: '1.25rem' }}>
+    <div className="widget-card">
+      <div style={{ padding: '1.25rem' }}>
         {/* Header with icon and trend */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '1rem' }}>
           <div style={{ 
@@ -75,7 +74,7 @@ const MetricCard = ({ metric }) => {
             alignItems: 'center',
             justifyContent: 'center'
           }}>
-            <span dangerouslySetInnerHTML={{ __html: IconFunc({ size: "20" }) }} style={{ color: 'var(--motif-color-primary, #2e2e38)', display: 'inline-flex' }} />
+            <IconComponent size={20} style={{ color: '#2e2e38' }} />
           </div>
           
           <div style={{
@@ -93,7 +92,7 @@ const MetricCard = ({ metric }) => {
               ? 'var(--motif-color-success, #4caf50)' 
               : 'var(--motif-color-error, #f44336)'
           }}>
-            <span dangerouslySetInnerHTML={{ __html: TrendIconFunc({ size: "14" }) }} style={{ display: 'inline-flex' }} />
+            <TrendIconComponent size={14} />
             <span>{metric.change}</span>
           </div>
         </div>
@@ -115,7 +114,7 @@ const MetricCard = ({ metric }) => {
           </div>
         )}
       </div>
-    </MotifCard>
+    </div>
   );
 };
 
@@ -127,16 +126,16 @@ const StatsWidget = ({ data }) => {
 
   if (!normalizedData?.metrics?.length) {
     return (
-      <MotifCard>
-        <div slot="body" style={{ padding: '1.5rem', textAlign: 'center' }}>
+      <div className="widget-card">
+        <div style={{ padding: '1.5rem', textAlign: 'center' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
-            <span dangerouslySetInnerHTML={{ __html: IconoirActivity({ size: "32" }) }} style={{ color: 'var(--motif-color-text-secondary, #666)', display: 'inline-flex' }} />
+            <Activity size={32} style={{ color: '#666' }} />
           </div>
           <p style={{ color: 'var(--motif-color-text-secondary, #666)', fontSize: '0.875rem' }}>
             No stats data available
           </p>
         </div>
-      </MotifCard>
+      </div>
     );
   }
 
@@ -173,10 +172,10 @@ const StatsWidget = ({ data }) => {
       )}
 
       {/* Quick insights */}
-      <MotifCard>
-        <div slot="body" style={{ padding: '1rem', backgroundColor: 'var(--motif-color-info-light, #e3f2fd)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500, color: 'var(--motif-color-primary, #2e2e38)', marginBottom: '0.5rem' }}>
-            <span dangerouslySetInnerHTML={{ __html: IconoirActivity({ size: "16" }) }} style={{ display: 'inline-flex' }} />
+      <div className="widget-card">
+        <div style={{ padding: '1rem', backgroundColor: 'var(--motif-color-info-light, #e3f2fd)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500, color: '#2e2e38', marginBottom: '0.5rem' }}>
+            <Activity size={16} />
             Quick Insights
           </div>
           <ul style={{ fontSize: '0.875rem', color: 'var(--motif-color-text-secondary, #666)', margin: 0, paddingLeft: '1.25rem' }}>
@@ -185,7 +184,7 @@ const StatsWidget = ({ data }) => {
             <li>Consider optimizing conversion funnel for better results</li>
           </ul>
         </div>
-      </MotifCard>
+      </div>
     </div>
   );
 };

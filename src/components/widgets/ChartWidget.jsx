@@ -1,5 +1,4 @@
 import React from 'react';
-import { MotifCard, MotifBadge } from '@ey-xd/motif-wc-react';
 import {
   ResponsiveContainer,
   LineChart,
@@ -17,7 +16,6 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { IconoirStatsUpSquare } from '@ey-xd/motif-icon';
 
 /**
  * Format currency values for display
@@ -234,8 +232,8 @@ const ChartWidget = ({ data, variant = 'line' }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Main Chart */}
-      <MotifCard>
-        <div slot="header">
+      <div className="widget-card">
+        <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span dangerouslySetInnerHTML={{ __html: IconoirStatsUpSquare({ size: "16" }) }} style={{ color: 'var(--motif-color-primary, #2e2e38)', display: 'inline-flex' }} />
             <span style={{ fontSize: '0.875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--motif-color-primary, #2e2e38)' }}>
@@ -248,16 +246,16 @@ const ChartWidget = ({ data, variant = 'line' }) => {
             </p>
           )}
         </div>
-        <div slot="body">
+        <div>
           {renderChart()}
         </div>
-      </MotifCard>
+      </div>
 
       {/* Summary Stats */}
       {data.summary && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '1rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
                 Total Revenue
               </div>
@@ -265,9 +263,9 @@ const ChartWidget = ({ data, variant = 'line' }) => {
                 {formatCurrency(data.summary.totalRevenue)}
               </div>
             </div>
-          </MotifCard>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+          </div>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '1rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
                 Total Profit
               </div>
@@ -275,9 +273,9 @@ const ChartWidget = ({ data, variant = 'line' }) => {
                 {formatCurrency(data.summary.totalProfit)}
               </div>
             </div>
-          </MotifCard>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+          </div>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '1rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
                 Growth
               </div>
@@ -285,7 +283,7 @@ const ChartWidget = ({ data, variant = 'line' }) => {
                 +{data.summary.growth}%
               </div>
             </div>
-          </MotifCard>
+          </div>
         </div>
       )}
     </div>

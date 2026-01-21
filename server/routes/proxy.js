@@ -100,7 +100,7 @@ router.post('/agent', async (req, res) => {
   }
 
   try {
-    const agentEndpoint = `${endpoint}/agent`;
+    const agentEndpoint = `${endpoint}/agui`;
 
     console.log(`[Proxy] Agent streaming to: ${agentEndpoint}`);
     console.log(`[Proxy] Request payload:`, JSON.stringify(request, null, 2));

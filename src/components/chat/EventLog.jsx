@@ -1,15 +1,15 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { MotifButton, MotifInput } from '@ey-xd/motif-wc-react';
-import { 
-  IconoirNavArrowRight,
-  IconoirNavArrowDown,
-  IconoirMaximize,
-  IconoirFilterList,
-  IconoirSearch,
-  IconoirXmarkSquare,
-  IconoirDoubleCheck,
-  IconoirCopyright
-} from '@ey-xd/motif-icon';
+import {
+  ChevronRight,
+  ChevronDown,
+  Maximize2,
+  Minimize2,
+  Copy,
+  Check,
+  Filter,
+  Search,
+  X
+} from 'lucide-react';
 
 // EventType constants
 const EventType = {
@@ -29,31 +29,7 @@ const EventType = {
   STATE_DELTA: 'STATE_DELTA',
 };
 
-// Icon components (using Motif icons with dangerouslySetInnerHTML)
-const ChevronRight = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirNavArrowRight({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
-const ChevronDown = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirNavArrowDown({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
-const Maximize2 = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirMaximize({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
-const Minimize2 = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirMaximize({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
-const Copy = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirCopyright({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
-const Check = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirDoubleCheck({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
-const Filter = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirFilterList({ size: "12" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
-const X = ({ className = '', ...props }) => (
-  <span className={className} dangerouslySetInnerHTML={{ __html: IconoirXmarkSquare({ size: "10" }) }} style={{ display: 'inline-flex', alignItems: 'center' }} {...props} />
-);
+// All icons now imported directly from lucide-react
 
 /**
  * Get color class for event type

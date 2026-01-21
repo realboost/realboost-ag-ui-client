@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { MotifHeader, MotifButton, MotifToggleSwitch, MotifAvatar } from '@ey-xd/motif-wc-react';
-import { IconoirViewGrid, IconoirEyeClosed } from '@ey-xd/motif-icon';
 
 /**
  * Simple Header Component using only Motif library components
@@ -52,7 +50,7 @@ export const SimpleHeader = () => {
       fixed={true}
     >
       <div
-        slot="rightComponents"
+       
         style={{
           alignItems: 'center',
           display: 'flex',

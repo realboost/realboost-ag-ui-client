@@ -1,0 +1,246 @@
+// Mantime AI Theme Styles
+
+:root {
+  // Mantime Color Palette
+  --mantime-primary: #6366f1; // indigo-500
+  --mantime-primary-dark: #4f46e5; // indigo-600
+  --mantime-primary-light: #818cf8; // indigo-400
+  
+  --mantime-bg-primary: #0f172a; // slate-900
+  --mantime-bg-secondary: #1e293b; // slate-800
+  --mantime-bg-tertiary: #334155; // slate-700
+  
+  --mantime-text-primary: #f1f5f9; // slate-100
+  --mantime-text-secondary: #cbd5e1; // slate-300
+  --mantime-text-muted: #64748b; // slate-500
+  
+  --mantime-border: #334155; // slate-700
+  --mantime-border-light: #475569; // slate-600
+  
+  --mantime-success: #10b981; // emerald-500
+  --mantime-warning: #f59e0b; // amber-500
+  --mantime-error: #ef4444; // red-500
+  
+  --mantime-gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --mantime-gradient-dark: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+body {
+  background-color: var(--mantime-bg-primary);
+  color: var(--mantime-text-primary);
+}
+
+// Mantime Button Styles
+.mantime-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  
+  &:hover {
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+  
+  &.primary {
+    background: var(--mantime-gradient-primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    
+    &:hover {
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+  }
+  
+  &.secondary {
+    background-color: var(--mantime-bg-tertiary);
+    color: var(--mantime-text-secondary);
+    
+    &:hover {
+      background-color: var(--mantime-border-light);
+    }
+  }
+  
+  &.success {
+    background-color: var(--mantime-success);
+    color: white;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    
+    &:hover {
+      background-color: #059669;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+  }
+  
+  &.warning {
+    background-color: var(--mantime-warning);
+    color: white;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    
+    &:hover {
+      background-color: #d97706;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4);
+    }
+  }
+}
+
+// Mantime Card Styles
+.mantime-card {
+  background-color: var(--mantime-bg-secondary);
+  border: 1px solid var(--mantime-border);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  
+  &:hover {
+    border-color: var(--mantime-border-light);
+  }
+}
+
+// Mantime Message Bubbles
+.mantime-message {
+  &.user {
+    background: var(--mantime-gradient-primary);
+    color: white;
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    padding: 0.75rem 1rem;
+    margin-left: auto;
+    max-width: 80%;
+  }
+  
+  &.assistant {
+    background-color: var(--mantime-bg-secondary);
+    border: 1px solid var(--mantime-border);
+    color: var(--mantime-text-primary);
+    border-radius: 1rem 1rem 1rem 0.25rem;
+    padding: 0.75rem 1rem;
+    max-width: 80%;
+  }
+}
+
+// Mantime Input Styles
+.mantime-input {
+  background-color: var(--mantime-bg-secondary);
+  border: 1px solid var(--mantime-border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--mantime-text-primary);
+  font-size: 0.875rem;
+  
+  &:focus {
+    outline: none;
+    border-color: var(--mantime-primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  }
+  
+  &::placeholder {
+    color: var(--mantime-text-muted);
+  }
+}
+
+// Mantime Header
+.mantime-header {
+  background: var(--mantime-gradient-dark);
+  border-bottom: 1px solid var(--mantime-border);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// Mantime Sidebar
+.mantime-sidebar {
+  background-color: var(--mantime-bg-primary);
+  border-right: 1px solid var(--mantime-border);
+}
+
+// Mantime Widget Container
+.mantime-widget {
+  background-color: var(--mantime-bg-secondary);
+  border: 1px solid var(--mantime-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+// Custom Scrollbar - Mantime Style
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mantime-bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mantime-border-light);
+  border-radius: 4px;
+  
+  &:hover {
+    background: var(--mantime-text-muted);
+  }
+}
+
+// Animations
+@keyframes mantimeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mantimeGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+  }
+}
+
+.mantime-animate-in {
+  animation: mantimeSlideIn 0.3s ease-out;
+}
+
+.mantime-glow {
+  animation: mantimeGlow 2s ease-in-out infinite;
+}
+
+// Badge Styles
+.mantime-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  
+  &.primary {
+    background-color: rgba(99, 102, 241, 0.2);
+    color: var(--mantime-primary-light);
+  }
+  
+  &.success {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: var(--mantime-success);
+  }
+  
+  &.warning {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: var(--mantime-warning);
+  }
+}

@@ -47,10 +47,10 @@ function ChatPanel() {
   return (
     <div className="chat-panel" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <MotifCard style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <div slot="header">
+        <div>
           <h3 style={{ margin: 0 }}>Chat</h3>
         </div>
-        <div slot="body" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem' }}>
           {/* Messages Area */}
           <div 
             className="messages-container" 
@@ -106,7 +106,7 @@ function ChatPanel() {
             </MotifButton>
           </div>
         </div>
-      </MotifCard>
+      </div>
     </div>
   );
 }

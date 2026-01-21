@@ -14,6 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { EventType, createEvent, WidgetType, ChartVariant } from './types';
 import { generateWeatherData, generateChartData, generatePollData, 
          generateStatsData, generateCalendarData, generateTableData } from './dataGenerators';
+import { getOpportunityById } from '../data/mockOpportunities';
 
 /**
  * A2A Agent class that processes queries and emits AG-UI events
@@ -123,6 +124,16 @@ export class A2AAgent {
       return { type: WidgetType.TABLE };
     }
 
+    // Opportunity selection intent
+    if (/show.*opportunit|my opportunit|list.*opportunit|view.*opportunit|select.*opportunit/i.test(q)) {
+      return { type: 'opportunity_selection' };
+    }
+
+    // Opportunity summary intent
+    if (/opportunity.*summary|full.*details|detailed.*summary|properties.*interest/.test(q)) {
+      return { type: 'opportunity_summary' };
+    }
+
     // Help/unknown intent
     return { type: 'help' };
   }
@@ -130,7 +141,7 @@ export class A2AAgent {
   /**
    * Generate widget data based on intent
    */
-  generateWidgetData(intent) {
+  generateWidgetData(intent, context = {}) {
     switch (intent.type) {
       case WidgetType.WEATHER:
         return generateWeatherData(intent.location);
@@ -144,15 +155,61 @@ export class A2AAgent {
         return generateCalendarData();
       case WidgetType.TABLE:
         return generateTableData();
+      case 'opportunity_selection':
+        return {}; // OpportunitySelectionWidget gets data from mockOpportunities directly
+      case 'opportunity_summary':
+        return this.generateOpportunitySummary(context);
       default:
         return null;
     }
   }
 
   /**
+   * Generate opportunity summary with properties of interest
+   */
+  generateOpportunitySummary(context) {
+    const opportunityId = context?.opportunity?.id || 'opp_001';
+    const opportunity = getOpportunityById(opportunityId);
+    
+    if (!opportunity) return null;
+
+    // Add mock properties of interest
+    const propertiesOfInterest = [
+      {
+        address: '456 Willow Creek Drive, Austin TX 78701',
+        type: 'Single Family Home',
+        price: '$485,000',
+        status: 'toured',
+        notes: 'Toured last Tuesday, client loved the backyard'
+      },
+      {
+        address: '789 Mountain View Lane, Austin TX 78702',
+        type: 'Single Family Home',
+        price: '$495,000',
+        status: 'scheduled',
+        notes: 'Showing scheduled for next Friday'
+      },
+      {
+        address: '321 Lake Shore Boulevard, Austin TX 78703',
+        type: 'Single Family Home',
+        price: '$460,000',
+        status: 'interested',
+        notes: 'Client requested more photos'
+      }
+    ];
+
+    return {
+      ...opportunity,
+      propertiesOfInterest
+    };
+  }
+
+  /**
    * Generate response text based on intent
    */
-  getResponseText(intent) {
+  getResponseText(intent, context = {}) {
+    const clientName = context?.opportunity?.clientName || 'the client';
+    
     const responses = {
       [WidgetType.WEATHER]: `Connected to Weather Agent via A2A protocol. Here's the current forecast for ${intent.location}:`,
       [WidgetType.CHART]: `Analytics Agent returned your ${intent.variant} chart with the latest data:`,
@@ -160,16 +217,18 @@ export class A2AAgent {
       [WidgetType.STATS]: `Here's your KPI dashboard with real-time metrics from the Analytics Agent:`,
       [WidgetType.CALENDAR]: `Retrieved your schedule for today from the Calendar Agent:`,
       [WidgetType.TABLE]: `Here's the inventory data table from the Data Agent:`,
+      'opportunity_selection': `Here are your current opportunities. Click the pin icon next to any opportunity to set it as your working context:`,
+      'opportunity_summary': `Here's the complete opportunity summary for ${clientName}, including all properties they've shown interest in:`,
       'help': `I can help you visualize data with interactive widgets! Try asking:
 
+• "Show my opportunities" - Select and pin an opportunity
 • "What's the weather in Seattle?"
 • "Show me a revenue line chart"
 • "Create a bar chart of sales"
 • "Show a pie chart breakdown"
 • "Create a poll"
 • "Show dashboard metrics"
-• "What's my schedule today?"
-• "Show inventory table"`,
+• "What's my schedule today?"`,
     };
     return responses[intent.type] || responses.help;
   }
@@ -177,7 +236,7 @@ export class A2AAgent {
   /**
    * Main processing method - orchestrates the full AG-UI event flow
    */
-  async process(query) {
+  async process(query, context = {}) {
     this.runId = this.generateId('run');
 
     // 1. RUN_STARTED - Begin the agent run
@@ -189,7 +248,7 @@ export class A2AAgent {
     // 3. STEP_STARTED - A2A Agent Discovery phase
     await this.emit(EventType.STEP_STARTED, { 
       stepName: 'a2a_agent_discovery',
-      metadata: { intent: intent.type }
+      metadata: { intent: intent.type, context }
     }, 80);
 
     await this.emit(EventType.STEP_FINISHED, { 
@@ -197,7 +256,7 @@ export class A2AAgent {
     }, 200);
 
     // 4. Generate widget data
-    const widgetData = this.generateWidgetData(intent);
+    const widgetData = this.generateWidgetData(intent, context);
 
     // 5. TOOL_CALL events - Invoke specialized agent
     if (widgetData) {
@@ -229,7 +288,7 @@ export class A2AAgent {
 
     // 6. Stream response message
     const messageId = this.generateId('msg');
-    const responseText = this.getResponseText(intent);
+    const responseText = this.getResponseText(intent, context);
     await this.streamText(responseText, messageId);
 
     // 7. STATE_SNAPSHOT - Send widget data to frontend

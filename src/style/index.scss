@@ -1,7 +1,5 @@
-@use '@ey-xd/motif-components/dist/motif-components/motif-components.css';
-@use '@ey-xd/motif-components/dist/grid.css';
-
 @forward './reset.scss';
+@forward './mantime.scss';
 @forward './components/carousel.scss';
 @forward './components/input.scss';
 @forward './components/sidebar.scss';

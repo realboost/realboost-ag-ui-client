@@ -4,7 +4,8 @@
   "description": "AG-UI Protocol + A2A Agent Demo with Interactive Widgets",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
+    "predev": "bash scripts/cleanup-ports.sh",
+    "dev": "concurrently \"npm run dev:ag-agent\" \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "vite",
     "dev:server": "node server/index.js",
     "start": "NODE_ENV=production node server/index.js",
@@ -14,15 +15,27 @@
     "docker-build": "docker build -t ag-ui-prototype-wc:latest .",
     "docker-run": "docker run -d -p 3000:8080 --name ag-ui-prototype-wc ag-ui-prototype-wc:latest",
     "docker-stop": "docker stop ag-ui-prototype-wc && docker rm ag-ui-prototype-wc",
-    "docker-logs": "docker logs -f ag-ui-prototype-wc"
+    "docker-logs": "docker logs -f ag-ui-prototype-wc",
+    "dev:ag-agent": "cd ../realboost-ag-ui-server-agent && python3 main.py",
+    "cleanup": "bash scripts/cleanup-ports.sh"
   },
   "dependencies": {
     "@ag-ui/client": "^0.0.41",
     "@ag-ui/core": "^0.0.41",
-    "@ey-xd/motif-components": "10.2.0",
-    "@ey-xd/motif-icon": "3.0.0",
-    "@ey-xd/motif-wc-react": "10.5.0",
+    "@auth0/auth0-react": "2.11.0",
+    "@copilotkit/react-core": "1.50.1",
+    "@copilotkit/react-ui": "1.50.1",
+    "@copilotkit/runtime-client-gql": "1.50.1",
+    "@mantine/carousel": "8.3.10",
+    "@mantine/core": "8.3.10",
+    "@mantine/dates": "8.3.10",
+    "@mantine/hooks": "8.3.10",
+    "@mantine/notifications": "8.3.10",
+    "@tabler/icons-react": "3.36.0",
+    "@uiw/react-json-view": "2.0.0-alpha.40",
     "cors": "^2.8.5",
+    "dayjs": "1.11.19",
+    "embla-carousel-react": "8.6.0",
     "express": "^4.21.0",
     "lucide-react": "0.562.0",
     "node-fetch": "^3.3.2",
@@ -32,15 +45,19 @@
     "uuid": "^10.0.0"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.1.18",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "10.4.23",
     "concurrently": "^9.1.0",
     "eslint": "^9.13.0",
     "eslint-plugin-react": "^7.37.2",
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.14",
+    "postcss": "8.5.6",
     "sass": "^1.83.1",
+    "tailwindcss": "4.1.18",
     "vite": "^7.2.6"
   }
 }

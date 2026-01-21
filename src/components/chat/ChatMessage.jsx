@@ -1,67 +1,90 @@
 import React from 'react';
-import { MotifIcon, IconoirUser, IconoirRobot } from '../motif/MotifWrapper';
+import { User, Bot } from 'lucide-react';
 
 /**
- * Chat Message Component
+ * Chat Message Component (Mantine Version)
  * Renders individual chat messages with proper styling
  * User messages align right, Agent messages align left
  */
-const ChatMessage = ({ message, isStreaming = false, suggestions = [], onSuggestionClick }) => {
-  const isUser = message.isUser;
-  const showSuggestions = !isUser && suggestions.length > 0 && !isStreaming;
-
+const ChatMessage = ({ message, isUser, isStreaming = false, user }) => {
   return (
-    <div className={`flex gap-3 animate-fadeIn ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+    <div style={{ display: 'flex', flexDirection: isUser ? 'row-reverse' : 'row', gap: '8px', alignItems: 'flex-start' }}>
       {/* Avatar */}
-      <div className={`
-        w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-lg
-        ${isUser
-          ? 'bg-gradient-to-br from-indigo-500 to-purple-600'
-          : 'bg-gradient-to-br from-emerald-500 to-teal-600'
-        }
-      `}>
-        {isUser ? (
-          IconoirUser ? <MotifIcon src={IconoirUser} size={20} /> : <span className="text-lg">👤</span>
-        ) : (
-          IconoirRobot ? <MotifIcon src={IconoirRobot} size={20} /> : <span className="text-lg">🤖</span>
-        )}
-      </div>
-
-      {/* Message bubble */}
-      <div className={`max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
-        <div className={`
-          px-4 py-3 rounded-2xl text-sm leading-relaxed
-          ${isUser
-            ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-tr-sm'
-            : 'bg-slate-800/80 text-slate-200 rounded-tl-sm border border-slate-700/50'
-          }
-        `}>
-          <div className="whitespace-pre-wrap">
-            {message.text}
-            {isStreaming && (
-              <span className="inline-block w-1.5 h-4 bg-white/70 ml-0.5 animate-blink" />
-            )}
-          </div>
+      {isUser && user?.picture ? (
+        <img
+          src={user.picture}
+          alt={user.name}
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: '50%',
+            flexShrink: 0,
+            border: '2px solid #a78bfa',
+            objectFit: 'cover'
+          }}
+        />
+      ) : (
+        <div
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: '50%',
+            flexShrink: 0,
+            background: isUser
+              ? 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'
+              : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '16px',
+            border: isUser ? '2px solid #a78bfa' : 'none'
+          }}
+        >
+          {isUser ? (user?.name ? user.name.charAt(0).toUpperCase() : '👤') : '🤖'}
         </div>
+      )}
 
-        {/* Suggestion Pills */}
-        {showSuggestions && (
-          <div className="flex flex-wrap gap-2 mt-3 pl-1">
-            {suggestions.map((s, i) => (
-              <button
-                key={i}
-                onClick={() => onSuggestionClick?.(s.query)}
-                className="px-3 py-1.5 bg-indigo-500/15 border border-indigo-500/30 rounded-full text-xs text-indigo-400 hover:bg-indigo-500/25 hover:border-indigo-500/50 transition-all flex items-center gap-1.5"
-              >
-                <span>{s.emoji}</span>
-                <span>{s.label}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className={`text-slate-600 text-[10px] mt-1 px-2 ${isUser ? 'text-right' : 'text-left'}`}>
-          {isUser ? 'You' : 'A2A Agent'}
+      {/* Message Bubble */}
+      <div style={{ maxWidth: '75%', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 12,
+            background: isUser
+              ? 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'
+              : '#1e293b',
+            border: isUser ? 'none' : '1px solid #334155',
+            color: 'white',
+            fontSize: '14px',
+            lineHeight: '1.5',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+          }}
+        >
+          {message}
+          {isStreaming && (
+            <span
+              style={{
+                display: 'inline-block',
+                width: 2,
+                height: 14,
+                backgroundColor: 'rgba(255,255,255,0.7)',
+                marginLeft: 2,
+                animation: 'blink 1s infinite',
+              }}
+            />
+          )}
+        </div>
+        <div
+          style={{
+            fontSize: '10px',
+            color: '#64748b',
+            textAlign: isUser ? 'right' : 'left',
+            paddingLeft: isUser ? 0 : 4,
+            paddingRight: isUser ? 4 : 0,
+          }}
+        >
+          {isUser ? 'You' : 'RealBoost AI'}
         </div>
       </div>
     </div>

@@ -23,7 +23,8 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
   const [endpoint, setEndpoint] = useState(() => {
     // Load from localStorage on init
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved || 'http://localhost:5015';
+    // Default to Express server which proxies to backend
+    return saved || 'http://localhost:3060';
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -36,15 +37,21 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
       // Remove trailing slashes from endpoint
       const normalizedEndpoint = endpoint.replace(/\/+$/, '');
       
+      console.log('[AgentConnection] Connecting to:', normalizedEndpoint);
+      
       // Discover the agent
       const discovery = await discoverAgent(normalizedEndpoint);
+
+      console.log('[AgentConnection] Discovery result:', discovery);
 
       if (!discovery.success) {
         // Handle both string errors and error objects
         const errorMessage = typeof discovery.error === 'string' 
           ? discovery.error 
           : discovery.error?.message || JSON.stringify(discovery.error);
-        setError(errorMessage);
+        
+        console.error('[AgentConnection] Discovery failed:', errorMessage);
+        setError(`Connection failed: ${errorMessage}`);
         setLoading(false);
         return;
       }
@@ -52,6 +59,8 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
       // Check AG-UI support
       const agUiCheck = checkAgUiSupport(discovery.agentCard);
       const agentInfo = formatAgentInfo(discovery.agentCard);
+
+      console.log('[AgentConnection] Agent info:', agentInfo);
 
       // Save normalized endpoint to localStorage on successful connection
       localStorage.setItem(STORAGE_KEY, normalizedEndpoint);
@@ -69,9 +78,12 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
         },
         supportsAgUi: agUiCheck.supported,
       });
+
+      console.log('[AgentConnection] Connection successful');
+      setLoading(false);
     } catch (err) {
-      setError(err.message);
-    } finally {
+      console.error('[AgentConnection] Error:', err);
+      setError(`Connection error: ${err.message}`);
       setLoading(false);
     }
   };
@@ -170,7 +182,7 @@ const AgentConnection = ({ onConnect, onDisconnect, isConnected, connectedAgent,
                   setEndpoint(cleaned);
                 }
               }}
-              placeholder="http://localhost:5015"
+              placeholder="http://localhost:3060"
               disabled={isConnected || loading}
               className="w-full bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 disabled:opacity-50 transition-colors"
             />

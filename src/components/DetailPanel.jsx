@@ -26,26 +26,26 @@ function DetailPanel() {
         return (
           <div className="motif-row" style={{ marginTop: '1rem' }}>
             <div className="motif-col-12 motif-col-md-6">
-              <MotifCard>
-                <div slot="header">
+              <div className="widget-card">
+                <div>
                   <h4>Example Card 1</h4>
                 </div>
-                <div slot="body">
+                <div>
                   <p>This is a Motif card component with a header and body.</p>
                   <MotifButton variant="primary" size="sm">Action</MotifButton>
                 </div>
-              </MotifCard>
+              </div>
             </div>
             <div className="motif-col-12 motif-col-md-6">
-              <MotifCard>
-                <div slot="header">
+              <div className="widget-card">
+                <div>
                   <h4>Example Card 2</h4>
                 </div>
-                <div slot="body">
+                <div>
                   <p>Cards can contain any content including buttons, text, and more.</p>
                   <MotifButton variant="secondary" size="sm">Learn More</MotifButton>
                 </div>
-              </MotifCard>
+              </div>
             </div>
           </div>
         );
@@ -53,11 +53,11 @@ function DetailPanel() {
       case 'button':
         return (
           <div style={{ marginTop: '1rem' }}>
-            <MotifCard>
-              <div slot="header">
+            <div className="widget-card">
+              <div>
                 <h4>Button Variants</h4>
               </div>
-              <div slot="body">
+              <div>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
                   <MotifButton variant="primary">Primary</MotifButton>
                   <MotifButton variant="secondary">Secondary</MotifButton>
@@ -70,18 +70,18 @@ function DetailPanel() {
                   <MotifButton variant="primary" size="lg">Large</MotifButton>
                 </div>
               </div>
-            </MotifCard>
+            </div>
           </div>
         );
 
       case 'input':
         return (
           <div style={{ marginTop: '1rem' }}>
-            <MotifCard>
-              <div slot="header">
+            <div className="widget-card">
+              <div>
                 <h4>Input Examples</h4>
               </div>
-              <div slot="body">
+              <div>
                 <div style={{ marginBottom: '1rem' }}>
                   <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>
                     Text Input
@@ -101,18 +101,18 @@ function DetailPanel() {
                   <MotifInput type="password" placeholder="Enter password..." />
                 </div>
               </div>
-            </MotifCard>
+            </div>
           </div>
         );
 
       case 'select':
         return (
           <div style={{ marginTop: '1rem' }}>
-            <MotifCard>
-              <div slot="header">
+            <div className="widget-card">
+              <div>
                 <h4>Select Dropdown</h4>
               </div>
-              <div slot="body">
+              <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>
                   Choose an option
                 </label>
@@ -123,7 +123,7 @@ function DetailPanel() {
                   <MotifSelectOption value="option4">Option 4</MotifSelectOption>
                 </MotifSelect>
               </div>
-            </MotifCard>
+            </div>
           </div>
         );
 
@@ -166,11 +166,11 @@ function DetailPanel() {
 
             {/* Info Section */}
             <div style={{ marginTop: '2rem' }}>
-              <MotifCard>
-                <div slot="header">
+              <div className="widget-card">
+                <div>
                   <h4>About This View</h4>
                 </div>
-                <div slot="body">
+                <div>
                   <p style={{ marginBottom: '0.5rem' }}>
                     This is a two-column layout using Motif components:
                   </p>
@@ -181,7 +181,7 @@ function DetailPanel() {
                     <li><strong>Sidebar:</strong> Navigation menu (can be hidden/shown)</li>
                   </ul>
                 </div>
-              </MotifCard>
+              </div>
             </div>
           </div>
         </div>

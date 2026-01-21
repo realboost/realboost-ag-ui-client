@@ -10,11 +10,14 @@ import { ChatMessage, ChatInput, EventLog } from '@/components/chat';
 import { WidgetRenderer } from '@/components/widgets';
 import AgentConnection from '@/components/AgentConnection';
 import ResizeHandle from '@/components/ResizeHandle';
+import PinnedOpportunityBar from '@/components/PinnedOpportunityBar';
+import { getOpportunityById } from '@/data/mockOpportunities';
 
 /**
  * Suggestion chips for quick actions
  */
 const suggestions = [
+  { emoji: '🏘️', label: 'Opportunities', query: 'Show my opportunities' },
   { emoji: '🌤', label: 'Weather', query: "What's the weather in Austin?" },
   { emoji: '📈', label: 'Line Chart', query: 'Show revenue analytics' },
   { emoji: '📊', label: 'Bar Chart', query: 'Show bar chart of sales' },
@@ -22,7 +25,6 @@ const suggestions = [
   { emoji: '📋', label: 'Poll', query: 'Create a poll' },
   { emoji: '📉', label: 'Stats', query: 'Show dashboard metrics' },
   { emoji: '📅', label: 'Calendar', query: "What's my schedule?" },
-  { emoji: '📦', label: 'Table', query: 'Show inventory table' },
 ];
 
 /**
@@ -43,6 +45,7 @@ function App() {
   const [eventLogHeight, setEventLogHeight] = useState(256);
   const [useMockData, setUseMockData] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [pinnedOpportunity, setPinnedOpportunity] = useState(null);
 
   // Refs
   const chatRef = useRef(null);
@@ -52,8 +55,9 @@ function App() {
   const autoConnectAttempted = useRef(false);
 
   // Default orchestrator endpoint - check localStorage first
+  // Use the Express server endpoint (3060) which proxies to backend (5020)
   const STORAGE_KEY = 'agui_a2a_endpoint';
-  const DEFAULT_ORCHESTRATOR_ENDPOINT = localStorage.getItem(STORAGE_KEY) || 'http://localhost:5015';
+  const DEFAULT_ORCHESTRATOR_ENDPOINT = localStorage.getItem(STORAGE_KEY) || 'http://localhost:3060';
 
   // Common event handler for both local and remote agents
   const createEventHandler = useCallback(() => {
@@ -115,17 +119,24 @@ function App() {
     agentRef.current = new A2AAgent(createEventHandler());
   }, [createEventHandler]);
 
-  // Auto-connect to orchestrator on startup
+  // Auto-connect with polling to orchestrator on startup
   useEffect(() => {
     if (autoConnectAttempted.current) return;
     autoConnectAttempted.current = true;
 
+    let pollInterval = null;
+    let attemptCount = 0;
+    const MAX_ATTEMPTS = 20; // Poll for up to 20 attempts (40 seconds)
+    const POLL_INTERVAL = 2000; // Poll every 2 seconds
+
     const attemptAutoConnect = async () => {
       try {
-        console.log(`[Auto-Connect] Attempting to connect to ${DEFAULT_ORCHESTRATOR_ENDPOINT}...`);
+        attemptCount++;
+        console.log(`[Auto-Connect] Attempt ${attemptCount}/${MAX_ATTEMPTS} - Connecting to ${DEFAULT_ORCHESTRATOR_ENDPOINT}...`);
+        
         setAgentStatuses(prev => [...prev, {
           type: 'connecting',
-          message: `Auto-connecting to ${DEFAULT_ORCHESTRATOR_ENDPOINT}...`,
+          message: `Connecting... (attempt ${attemptCount}/${MAX_ATTEMPTS})`,
           timestamp: new Date().toISOString(),
         }]);
 
@@ -134,12 +145,32 @@ function App() {
 
         if (!discovery.success) {
           console.log('[Auto-Connect] Discovery failed:', discovery.error);
+          
+          // Continue polling if we haven't hit max attempts
+          if (attemptCount < MAX_ATTEMPTS) {
+            console.log(`[Auto-Connect] Will retry in ${POLL_INTERVAL/1000}s...`);
+            return; // Keep polling
+          }
+          
+          // Max attempts reached
+          console.log('[Auto-Connect] Max attempts reached, falling back to demo mode');
           setAgentStatuses(prev => [...prev, {
             type: 'info',
-            message: 'Orchestrator not available. Using demo mode.',
+            message: 'Backend not available. Using demo mode.',
             timestamp: new Date().toISOString(),
           }]);
+          
+          if (pollInterval) {
+            clearInterval(pollInterval);
+            pollInterval = null;
+          }
           return;
+        }
+
+        // Success! Stop polling
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          pollInterval = null;
         }
 
         // Check AG-UI support
@@ -149,7 +180,6 @@ function App() {
         console.log('[Auto-Connect] Agent discovered:', agentInfo.name);
 
         // Create AG-UI client
-        // Always use the original endpoint URL since we're proxying
         const client = new AGUIClient({
           endpoint: DEFAULT_ORCHESTRATOR_ENDPOINT,
           agentCard: discovery.agentCard,
@@ -182,17 +212,46 @@ function App() {
 
       } catch (error) {
         console.log('[Auto-Connect] Error:', error.message);
+        
+        // Continue polling if we haven't hit max attempts
+        if (attemptCount < MAX_ATTEMPTS) {
+          console.log(`[Auto-Connect] Will retry in ${POLL_INTERVAL/1000}s...`);
+          return; // Keep polling
+        }
+        
+        // Max attempts reached
         setAgentStatuses(prev => [...prev, {
           type: 'info',
-          message: 'Using demo mode (orchestrator unavailable)',
+          message: 'Using demo mode (backend unavailable)',
           timestamp: new Date().toISOString(),
         }]);
+        
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          pollInterval = null;
+        }
       }
     };
 
-    // Delay auto-connect slightly to allow UI to render
-    const timer = setTimeout(attemptAutoConnect, 500);
-    return () => clearTimeout(timer);
+    // Start first attempt immediately
+    const startPolling = async () => {
+      await attemptAutoConnect();
+      
+      // If not connected yet and haven't hit max attempts, start polling
+      if (!aguiClientRef.current && attemptCount < MAX_ATTEMPTS) {
+        pollInterval = setInterval(attemptAutoConnect, POLL_INTERVAL);
+      }
+    };
+
+    // Delay initial connect slightly to allow UI to render
+    const timer = setTimeout(startPolling, 1000);
+    
+    return () => {
+      clearTimeout(timer);
+      if (pollInterval) {
+        clearInterval(pollInterval);
+      }
+    };
   }, [createEventHandler]);
 
   // Auto-scroll chat
@@ -257,6 +316,76 @@ function App() {
     });
   }, [widget]);
 
+  // Pin opportunity handler
+  const handlePinOpportunity = useCallback((opportunityId) => {
+    const opportunity = getOpportunityById(opportunityId);
+    if (opportunity) {
+      setPinnedOpportunity(opportunity);
+      console.log('[App] Pinned opportunity:', opportunity.clientName);
+    }
+  }, []);
+
+  // Unpin opportunity handler
+  const handleUnpinOpportunity = useCallback(() => {
+    setPinnedOpportunity(null);
+    console.log('[App] Unpinned opportunity');
+  }, []);
+
+  // View opportunity details handler
+  const handleViewOpportunityDetails = useCallback(async () => {
+    if (!pinnedOpportunity) return;
+    
+    // Request agent to send opportunity summary
+    const detailsRequest = `Show me the full opportunity summary with all details and properties of interest for ${pinnedOpportunity.clientName}`;
+    
+    // Add user message
+    setMessages(prev => [...prev, { id: `user_${Date.now()}`, text: detailsRequest, isUser: true }]);
+    
+    // Clear current widget
+    setWidget(null);
+    
+    // Use mock data simulator or real agent
+    if (useMockData || !aguiClientRef.current) {
+      if (agentRef.current) {
+        await agentRef.current.process(detailsRequest, {
+          opportunity: {
+            id: pinnedOpportunity.id,
+            clientName: pinnedOpportunity.clientName,
+            property: pinnedOpportunity.property,
+            stage: pinnedOpportunity.stage,
+            value: pinnedOpportunity.value,
+            closeDate: pinnedOpportunity.closeDate,
+          }
+        });
+      }
+    } else if (aguiClientRef.current && connectedAgent) {
+      try {
+        const history = messages
+          .filter(m => m.text)
+          .map(m => ({
+            role: m.isUser ? 'user' : 'assistant',
+            content: m.text,
+          }));
+
+        const context = {
+          history,
+          opportunity: {
+            id: pinnedOpportunity.id,
+            clientName: pinnedOpportunity.clientName,
+            property: pinnedOpportunity.property,
+            stage: pinnedOpportunity.stage,
+            value: pinnedOpportunity.value,
+            closeDate: pinnedOpportunity.closeDate,
+          }
+        };
+
+        await aguiClientRef.current.sendMessage(detailsRequest, context);
+      } catch (error) {
+        console.error('Failed to request opportunity details:', error);
+      }
+    }
+  }, [pinnedOpportunity, useMockData, connectedAgent, messages]);
+
   // Send message handler
   const handleSend = useCallback(async (text) => {
     if (!text.trim() || loading) return;
@@ -295,7 +424,22 @@ function App() {
             content: m.text,
           }));
 
-        await aguiClientRef.current.sendMessage(text, { history });
+        // Build context with pinned opportunity
+        const context = {
+          history,
+          ...(pinnedOpportunity && {
+            opportunity: {
+              id: pinnedOpportunity.id,
+              clientName: pinnedOpportunity.clientName,
+              property: pinnedOpportunity.property,
+              stage: pinnedOpportunity.stage,
+              value: pinnedOpportunity.value,
+              closeDate: pinnedOpportunity.closeDate,
+            }
+          })
+        };
+
+        await aguiClientRef.current.sendMessage(text, context);
       } catch (error) {
         console.error('AG-UI request failed:', error);
         setMessages(prev => [...prev, {
@@ -315,22 +459,18 @@ function App() {
       // Fallback to local simulator when not connected
       await agentRef.current.process(text);
     }
-  }, [loading, connectedAgent, messages, useMockData]);
+  }, [loading, connectedAgent, messages, useMockData, pinnedOpportunity]);
 
   return (
     <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
       {/* Header */}
       <header className="px-5 py-3 border-b border-indigo-500/20 bg-slate-950/80 backdrop-blur-sm flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center p-1.5 shadow-lg">
-            <img
-              src="/EY_logo.png"
-              alt="EY Logo"
-              className="h-full w-auto object-contain"
-            />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/50">
+            <Radio className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h1 className="font-semibold text-base">EY.ai AG-UI + A2A Starterkit</h1>
+            <h1 className="font-semibold text-base">Mantime AI Assistant</h1>
             <p className="text-slate-500 text-xs">
               Ask questions → Get interactive widgets
             </p>
@@ -398,6 +538,15 @@ function App() {
       <main className="flex-1 flex overflow-hidden">
         {/* Chat Panel */}
         <div className="w-[420px] border-r border-indigo-500/20 flex flex-col">
+          {/* Pinned Opportunity Bar */}
+          {pinnedOpportunity && (
+            <PinnedOpportunityBar
+              opportunity={pinnedOpportunity}
+              onViewDetails={handleViewOpportunityDetails}
+              onUnpin={handleUnpinOpportunity}
+            />
+          )}
+          
           {/* Messages */}
           <div ref={chatRef} className="flex-1 overflow-y-auto p-4 space-y-4">
             {/* Welcome state */}
@@ -547,7 +696,12 @@ function App() {
                 </div>
 
                 {/* Widget content */}
-                <WidgetRenderer widget={widget} />
+                <WidgetRenderer 
+                  widget={widget}
+                  pinnedOpportunity={pinnedOpportunity}
+                  onPinOpportunity={handlePinOpportunity}
+                  onSendMessage={handleSend}
+                />
               </div>
             )}
           </div>

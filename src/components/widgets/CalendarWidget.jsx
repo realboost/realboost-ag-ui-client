@@ -1,23 +1,22 @@
 import React from 'react';
-import { MotifCard, MotifBadge } from '@ey-xd/motif-wc-react';
 import { 
-  IconoirCalendar, 
-  IconoirClock, 
-  IconoirUserCircle, 
-  IconoirVideoCamera,
-  IconoirCoffeeCup,
-  IconoirCode
-} from '@ey-xd/motif-icon';
+  Calendar, 
+  Clock, 
+  User, 
+  Video,
+  Coffee,
+  Code
+} from 'lucide-react';
 
 /**
  * Event type icon mapping
  */
 const eventIcons = {
-  meeting: IconoirUserCircle,
-  review: IconoirCode,
-  external: IconoirVideoCamera,
-  focus: IconoirCoffeeCup,
-  break: IconoirCoffeeCup,
+  meeting: User,
+  review: Code,
+  external: Video,
+  focus: Coffee,
+  break: Coffee,
 };
 
 /**
@@ -34,7 +33,7 @@ const formatDuration = (minutes) => {
  * Single Event Card Component
  */
 const EventCard = ({ event, isNext = false }) => {
-  const Icon = eventIcons[event.type] || IconoirCalendar;
+  const Icon = eventIcons[event.type] || Calendar;
 
   return (
     <div 
@@ -99,8 +98,8 @@ const CalendarWidget = ({ data }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Main Calendar Card */}
-      <MotifCard>
-        <div slot="header">
+      <div className="widget-card">
+        <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{ 
               width: '40px', 
@@ -121,7 +120,7 @@ const CalendarWidget = ({ data }) => {
             </div>
           </div>
         </div>
-        <div slot="body">
+        <div>
           {/* Events list */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {data.events.map((event, index) => (
@@ -133,13 +132,13 @@ const CalendarWidget = ({ data }) => {
             ))}
           </div>
         </div>
-      </MotifCard>
+      </div>
 
       {/* Summary stats */}
       {data.summary && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '1rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
                 Total Events
               </div>
@@ -147,9 +146,9 @@ const CalendarWidget = ({ data }) => {
                 {data.summary.totalEvents}
               </div>
             </div>
-          </MotifCard>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+          </div>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '1rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
                 Scheduled Time
               </div>
@@ -157,9 +156,9 @@ const CalendarWidget = ({ data }) => {
                 {formatDuration(data.summary.totalMinutes)}
               </div>
             </div>
-          </MotifCard>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '1rem' }}>
+          </div>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '1rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)', marginBottom: '0.5rem' }}>
                 Meetings
               </div>
@@ -167,7 +166,7 @@ const CalendarWidget = ({ data }) => {
                 {formatDuration(data.summary.meetingTime)}
               </div>
             </div>
-          </MotifCard>
+          </div>
         </div>
       )}
     </div>

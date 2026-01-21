@@ -1,178 +1,182 @@
-# Quick Start Guide
+# 🚀 Quick Start - AG-UI Client
 
-## Installation
+**One-page guide to get started immediately**
+
+---
+
+## ⚡ 30-Second Start
 
 ```bash
-npm install
+cd /Users/Matt.Perrins/projects/realboost/realboost-ag-ui-client
+make dev
 ```
 
-## Development
+Browser opens → http://localhost:3000  
+Toggle "Mock On" → Click widget buttons → Done!
 
-### Start Everything (Recommended)
+---
+
+## 📋 Prerequisites
+
+- ✅ Node.js 18+
+- ✅ npm or yarn
+- ⚪ Server agent (optional, for real queries)
+
+---
+
+## 🎯 Quick Commands
+
 ```bash
-npm run dev
-```
-- Client: http://localhost:3000 (with HMR)
-- Server: http://localhost:3001 (API proxy)
-
-### Start Individually
-```bash
-# Terminal 1: Start Express server
-npm run dev:server
-
-# Terminal 2: Start Webpack dev server
-npm run dev:client
-```
-
-## Production
-
-### Build and Start
-```bash
-npm run build    # Build client to dist/
-npm start        # Start Express server
-```
-Access at: http://localhost:3000
-
-## Docker
-
-### Using npm scripts
-```bash
-npm run docker-build     # Build image
-npm run docker-run       # Run container
-npm run docker-logs      # View logs
-npm run docker-stop      # Stop and remove
+make setup    # First-time setup (run once)
+make dev      # Start development (most common)
+make build    # Build for production
+make start    # Run production build
+make clean    # Clean temp files
+make help     # Show all commands
 ```
 
-### Using docker-compose
+---
+
+## 🔌 With Server Agent
+
 ```bash
-npm run docker-compose-up
-npm run docker-compose-down
+# Terminal 1: Start server agent
+cd ../realboost-ag-ui-server-agent
+make dev
+
+# Terminal 2: Start client
+cd ../realboost-ag-ui-client
+make dev
 ```
 
-### Manual Docker commands
+Client auto-connects to port 5020
+
+---
+
+## 🎭 Without Server (Mock Mode)
+
 ```bash
-# Build
-docker build -t ag-ui-prototype-wc:latest .
+make dev
 
-# Run
-docker run -d -p 3000:3000 --name ag-ui-prototype-wc ag-ui-prototype-wc:latest
-
-# Logs
-docker logs -f ag-ui-prototype-wc
-
-# Stop
-docker stop ag-ui-prototype-wc && docker rm ag-ui-prototype-wc
+# In browser:
+1. Click "Mock Off" → Toggle to "Mock On"
+2. Click any widget button
+3. Widget displays instantly
 ```
 
-## Connecting to A2A Agent
+---
 
-1. Start the application (`npm run dev` or `npm start`)
-2. Open http://localhost:3000
-3. Click the settings icon in the top right
-4. Enter your A2A agent endpoint (e.g., `http://localhost:5015`)
-5. Click "Connect to Agent"
-6. The app will discover the agent via `/.well-known/agent-card.json`
-7. Start chatting!
+## 🧩 Test Widgets
 
-## Port Configuration
+With server agent running, try:
 
-### Development
-- **3000**: Webpack dev server (client with HMR)
-- **3001**: Express server (API proxy)
-
-### Production
-- **3000**: Express server (serves both static files and API)
-
-### Docker
-- **3000**: Container exposes port 3000
-
-## Environment Variables
-
-### Development
-```bash
-PORT=3001           # Express server port (default: 3001 in dev)
-NODE_ENV=development
+```
+"Show weather in Austin"
+"Display revenue analytics"
+"Create a poll about favorite colors"
+"Show dashboard metrics"
 ```
 
-### Production
+---
+
+## 🐛 Troubleshooting
+
+### Port in use
 ```bash
-PORT=3000           # Express server port (default: 3000 in prod)
-NODE_ENV=production
+lsof -ti:3000,3060 | xargs kill -9
+make dev
 ```
 
-## Troubleshooting
-
-### Port already in use
+### Build fails
 ```bash
-# Find process using port
-lsof -i :3000
-lsof -i :3001
-
-# Kill process
-kill -9 <PID>
-
-# Or change ports
-PORT=3002 npm run dev:server  # Change server port
-# Edit webpack.config.js to change client port
+make clean
+make setup
+make build
 ```
 
-### Build errors
+### Agent won't connect
 ```bash
-# Clean install
-rm -rf node_modules package-lock.json
-npm install
+# Check server is running on port 5020
+curl http://localhost:5020/health
+
+# Or use mock mode instead
+Toggle "Mock On" in browser
+```
+
+---
+
+## 📊 What You'll See
+
+### UI Layout
+```
+┌────────────────────────────────────────┐
+│ Header [Mock On] [Events] [Connect]   │
+├──────────┬─────────────────────────────┤
+│          │                             │
+│  Chat    │     Widget Display          │
+│  Panel   │                             │
+│          │     (Charts, Stats, etc)    │
+│          │                             │
+└──────────┴─────────────────────────────┘
+```
+
+### Available Widgets
+- 📈 Charts (line, bar, pie)
+- 📊 Stats dashboards
+- 📋 Polls
+- 📅 Calendar
+- 📦 Tables
+- 🌤 Weather
+
+---
+
+## 🔍 Status Indicators
+
+| Color | Meaning |
+|-------|---------|
+| 🟢 Green | Connected to server |
+| 🟡 Yellow | Connecting... |
+| ⚪ Gray | Not connected (use mock) |
+
+---
+
+## 📖 More Info
+
+- **Complete Guide**: [FINAL_WORKING_SETUP.md](./FINAL_WORKING_SETUP.md)
+- **All Commands**: [MAKE_COMMANDS.md](./MAKE_COMMANDS.md)
+- **Errors Fixed**: [ERRORS_FIXED.md](./ERRORS_FIXED.md)
+- **Full README**: [README.md](./README.md)
+
+---
+
+## ✅ Validation
+
+Everything working? Check:
+
+```bash
+# Build passes
 npm run build
+# ✓ built in 1.90s
+
+# Health responds
+curl http://localhost:3000/health
+# {"status":"ok","timestamp":"..."}
+
+# Page loads
+curl http://localhost:3000
+# <!DOCTYPE html>...
 ```
 
-### Client can't connect to server
-- Ensure both dev:client and dev:server are running
-- Check webpack proxy config in `webpack.config.js`
-- Check browser console for errors
+---
 
-### A2A connection fails
-- Verify agent is running and accessible
-- Check agent endpoint URL (must be accessible from server, not just client)
-- Check server logs: `npm run dev:server` or `docker logs`
-- Verify agent card at `<endpoint>/.well-known/agent-card.json`
+## 🎉 You're Ready!
 
-## Common Commands Reference
+The app is now:
+- ✅ Running on port 3000
+- ✅ Free of Motif dependencies
+- ✅ Using original styling
+- ✅ Connected to port 5020 (when server running)
+- ✅ All widgets functional
+- ✅ Mock mode available
 
-| Command | Description |
-|---------|-------------|
-| `npm install` | Install dependencies |
-| `npm run dev` | Start dev (client + server) |
-| `npm run dev:client` | Start client only |
-| `npm run dev:server` | Start server only |
-| `npm run build` | Build for production |
-| `npm start` | Start production server |
-| `npm run lint` | Run ESLint |
-| `npm run docker-build` | Build Docker image |
-| `npm run docker-run` | Run Docker container |
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────┐
-│           Development Mode                   │
-│                                             │
-│  Browser ──► Webpack Dev (3000)            │
-│                   │                         │
-│                   │ proxy /api/*            │
-│                   ▼                         │
-│              Express (3001) ──► A2A Agent   │
-└─────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────┐
-│           Production Mode                    │
-│                                             │
-│  Browser ──► Express (3000)                 │
-│              ├─ /api/* ──► A2A Agent        │
-│              └─ /* ──► Static files (dist/) │
-└─────────────────────────────────────────────┘
-```
-
-## Getting Help
-
-- See `SETUP.md` for detailed setup instructions
-- See `CLAUDE.md` for architecture and coding guidelines
-- See `MIGRATION_NOTES.md` for Vite → Node.js migration details
+**Enjoy! 🚀**

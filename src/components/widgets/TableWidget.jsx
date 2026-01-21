@@ -1,6 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { MotifCard, MotifInput, MotifBadge } from '@ey-xd/motif-wc-react';
-import { IconoirSort, IconoirSearch, IconoirBox } from '@ey-xd/motif-icon';
 
 /**
  * Get status badge variant
@@ -69,8 +67,8 @@ const TableWidget = ({ data }) => {
 
   if (!hasValidData) {
     return (
-      <MotifCard>
-        <div slot="body" style={{ padding: '1.5rem', textAlign: 'center' }}>
+      <div className="widget-card">
+        <div style={{ padding: '1.5rem', textAlign: 'center' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
             <span dangerouslySetInnerHTML={{ __html: IconoirBox({ size: "32" }) }} style={{ color: 'var(--motif-color-text-secondary, #666)', display: 'inline-flex' }} />
           </div>
@@ -78,7 +76,7 @@ const TableWidget = ({ data }) => {
             No table data available
           </p>
         </div>
-      </MotifCard>
+      </div>
     );
   }
 
@@ -152,8 +150,8 @@ const TableWidget = ({ data }) => {
       </div>
 
       {/* Table */}
-      <MotifCard>
-        <div slot="body" style={{ padding: 0, overflowX: 'auto' }}>
+      <div className="widget-card">
+        <div style={{ padding: 0, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '2px solid var(--motif-color-border, #e0e0e0)' }}>
@@ -220,37 +218,37 @@ const TableWidget = ({ data }) => {
             </tbody>
           </table>
         </div>
-      </MotifCard>
+      </div>
 
       {/* Summary */}
       {normalizedData.summary && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem' }}>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '0.75rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Products</div>
               <div style={{ fontWeight: 600, marginTop: '0.25rem' }}>{normalizedData.summary.totalProducts}</div>
             </div>
-          </MotifCard>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+          </div>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '0.75rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Total Value</div>
               <div style={{ fontWeight: 600, marginTop: '0.25rem', color: 'var(--motif-color-primary, #2e2e38)' }}>
                 ${(normalizedData.summary.totalValue / 1000).toFixed(0)}K
               </div>
             </div>
-          </MotifCard>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+          </div>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '0.75rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Low Stock</div>
               <div style={{ fontWeight: 600, marginTop: '0.25rem', color: 'var(--motif-color-warning, #ff9800)' }}>{normalizedData.summary.lowStockCount}</div>
             </div>
-          </MotifCard>
-          <MotifCard>
-            <div slot="body" style={{ textAlign: 'center', padding: '0.75rem' }}>
+          </div>
+          <div className="widget-card">
+            <div style={{ textAlign: 'center', padding: '0.75rem' }}>
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--motif-color-text-secondary, #666)' }}>Out of Stock</div>
               <div style={{ fontWeight: 600, marginTop: '0.25rem', color: 'var(--motif-color-error, #f44336)' }}>{normalizedData.summary.outOfStockCount}</div>
             </div>
-          </MotifCard>
+          </div>
         </div>
       )}
     </div>
